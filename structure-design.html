@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>オンボーディング基盤 構造設計書 v1.2【確定版】</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+      background: #f4f6f9; color: #1a1a2e; font-size: 14px; line-height: 1.7;
+    }
+    header {
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 60%, #0f3460 100%);
+      color: #fff; padding: 40px 48px 36px;
+    }
+    header .badge {
+      display: inline-block; background: #e94560; color: #fff;
+      font-size: 11px; font-weight: 700; letter-spacing: 1px;
+      padding: 3px 10px; border-radius: 20px; margin-bottom: 12px;
+    }
+    header .badge-final {
+      display: inline-block; background: #38a169; color: #fff;
+      font-size: 11px; font-weight: 700; padding: 3px 10px;
+      border-radius: 20px; margin-bottom: 12px; margin-left: 8px;
+    }
+    header h1 { font-size: 26px; font-weight: 700; margin-bottom: 6px; }
+    header p  { font-size: 13px; color: #a0aec0; margin-bottom: 4px; }
+    header .meta { display: flex; gap: 24px; margin-top: 16px; flex-wrap: wrap; }
+    header .meta span { font-size: 12px; color: #718096; }
+    .changelog {
+      margin-top: 16px; background: rgba(255,255,255,.07);
+      border: 1px solid rgba(255,255,255,.12); border-radius: 8px;
+      padding: 12px 16px; font-size: 12px; color: #a0aec0;
+    }
+    .changelog strong { color: #68d391; }
+
+    .container { max-width: 1100px; margin: 0 auto; padding: 40px 24px; }
+
+    .toc {
+      background: #fff; border: 1px solid #e2e8f0;
+      border-radius: 10px; padding: 24px 28px; margin-bottom: 40px;
+    }
+    .toc h2 { font-size: 12px; font-weight: 700; color: #718096; letter-spacing: 1px; margin-bottom: 12px; text-transform: uppercase; }
+    .toc ol { padding-left: 20px; }
+    .toc li { margin-bottom: 5px; }
+    .toc a { color: #0f3460; text-decoration: none; font-weight: 500; font-size: 13px; }
+    .toc a:hover { text-decoration: underline; }
+    .toc .upd { display: inline-block; background: #d69e2e; color: #fff; font-size: 9px; font-weight: 700; padding: 1px 5px; border-radius: 6px; margin-left: 5px; }
+    .toc .nw  { display: inline-block; background: #38a169; color: #fff; font-size: 9px; font-weight: 700; padding: 1px 5px; border-radius: 6px; margin-left: 5px; }
+
+    .section {
+      background: #fff; border: 1px solid #e2e8f0;
+      border-radius: 12px; padding: 32px 36px; margin-bottom: 32px;
+    }
+    .section.updated { border-color: #d69e2e; border-width: 2px; }
+    .section.new-sec  { border-color: #38a169; border-width: 2px; }
+    .section-header {
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 24px; padding-bottom: 16px;
+      border-bottom: 2px solid #f0f4f8;
+    }
+    .section-num {
+      background: #0f3460; color: #fff; width: 32px; height: 32px;
+      border-radius: 50%; display: flex; align-items: center;
+      justify-content: center; font-size: 13px; font-weight: 700; flex-shrink: 0;
+    }
+    .section-num.upd { background: #d69e2e; }
+    .section-num.nw  { background: #38a169; }
+    .section h2 { font-size: 18px; font-weight: 700; color: #1a1a2e; }
+    .vtag { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 8px; margin-left: 8px; vertical-align: middle; }
+    .vtag.upd { background: #d69e2e; color: #fff; }
+    .vtag.nw  { background: #38a169; color: #fff; }
+    .vtag.fix { background: #3182ce; color: #fff; }
+
+    .section h3 {
+      font-size: 14px; font-weight: 700; color: #0f3460;
+      margin: 22px 0 10px;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .section h3::before {
+      content: ''; display: inline-block;
+      width: 4px; height: 14px; background: #e94560; border-radius: 2px;
+    }
+
+    table { width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 13px; }
+    th { background: #f0f4f8; color: #4a5568; font-weight: 700; padding: 10px 14px; text-align: left; border: 1px solid #e2e8f0; }
+    td { padding: 9px 14px; border: 1px solid #e2e8f0; vertical-align: top; }
+    tr:nth-child(even) td { background: #fafbfc; }
+    tr.r-new  td { background: #f0fff4 !important; }
+    tr.r-upd  td { background: #fffff0 !important; }
+    tr.r-del  td { background: #fff5f5 !important; text-decoration: line-through; color: #a0aec0; }
+
+    .b-admin  { background: #ebf4ff; color: #2b6cb0; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .b-org    { background: #f0fff4; color: #276749; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .b-both   { background: #faf5ff; color: #6b46c1; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .b-yes    { background: #c6f6d5; color: #22543d; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 700; }
+    .b-no     { background: #fed7d7; color: #742a2a; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 700; }
+    .b-part   { background: #fefcbf; color: #744210; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 700; }
+    .b-mvp    { background: #e94560; color: #fff; padding: 2px 7px; border-radius: 10px; font-size: 10px; font-weight: 700; }
+    .b-fut    { background: #718096; color: #fff; padding: 2px 7px; border-radius: 10px; font-size: 10px; font-weight: 700; }
+    .b-key    { background: #0f3460; color: #fff; padding: 2px 7px; border-radius: 10px; font-size: 10px; font-weight: 700; }
+    .b-new    { background: #38a169; color: #fff; padding: 2px 7px; border-radius: 10px; font-size: 10px; font-weight: 700; }
+    .b-chg    { background: #d69e2e; color: #fff; padding: 2px 7px; border-radius: 10px; font-size: 10px; font-weight: 700; }
+
+    /* ER */
+    .er-wrap { overflow-x: auto; }
+    .er-diagram {
+      display: flex; flex-wrap: wrap; gap: 16px; padding: 24px;
+      background: #f8fafc; border-radius: 10px; border: 1px solid #e2e8f0; min-width: 700px;
+    }
+    .er-ent {
+      background: #fff; border: 2px solid #0f3460;
+      border-radius: 8px; min-width: 210px;
+      box-shadow: 0 2px 8px rgba(0,0,0,.07);
+    }
+    .er-ent.e-upd { border-color: #d69e2e; box-shadow: 0 2px 12px rgba(214,158,46,.2); }
+    .er-ent.e-new { border-color: #38a169; box-shadow: 0 2px 12px rgba(56,161,105,.25); }
+    .er-ent.e-chg { border-color: #3182ce; box-shadow: 0 2px 12px rgba(49,130,206,.2); }
+    .er-head {
+      background: #0f3460; color: #fff; padding: 8px 14px;
+      font-weight: 700; font-size: 13px; border-radius: 6px 6px 0 0;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .er-ent.e-upd .er-head { background: #d69e2e; }
+    .er-ent.e-new .er-head { background: #38a169; }
+    .er-ent.e-chg .er-head { background: #3182ce; }
+    .er-f {
+      padding: 5px 14px; font-size: 12px;
+      border-bottom: 1px solid #f0f4f8;
+      display: flex; align-items: center; gap: 5px;
+    }
+    .er-f:last-child { border-bottom: none; }
+    .er-f.f-new  { background: #f0fff4; }
+    .er-f.f-fut  { background: #fffff0; }
+    .er-f.f-chg  { background: #ebf8ff; }
+    .er-f .pk  { color: #e94560; font-weight: 700; font-size: 10px; flex-shrink: 0; }
+    .er-f .fk  { color: #0f3460; font-weight: 700; font-size: 10px; flex-shrink: 0; }
+    .er-f .tp  { color: #a0aec0; font-size: 11px; margin-left: auto; white-space: nowrap; }
+    .er-f .ft  { background: #718096; color: #fff; font-size: 9px; font-weight: 700; padding: 1px 4px; border-radius: 3px; flex-shrink: 0; }
+    .er-f .fn  { background: #38a169; color: #fff; font-size: 9px; font-weight: 700; padding: 1px 4px; border-radius: 3px; flex-shrink: 0; }
+    .er-f .fc  { background: #d69e2e; color: #fff; font-size: 9px; font-weight: 700; padding: 1px 4px; border-radius: 3px; flex-shrink: 0; }
+
+    .relations { background: #f8fafc; border-radius: 10px; border: 1px solid #e2e8f0; padding: 20px 24px; margin-top: 12px; }
+    .rel { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; font-size: 13px; }
+    .rel .rf { font-weight: 700; color: #0f3460; }
+    .rel .rt { font-weight: 700; color: #0f3460; }
+    .rel .ra { color: #e94560; font-size: 15px; }
+    .rel .rn { color: #718096; font-size: 12px; }
+    .rel .rc { color: #38a169; font-size: 12px; font-weight: 700; }
+
+    /* Security Rules */
+    .rules-box {
+      background: #1a1a2e; color: #e2e8f0;
+      border-radius: 10px; padding: 22px 26px;
+      font-family: 'Courier New', monospace; font-size: 12.5px;
+      line-height: 2.0; overflow-x: auto;
+    }
+    .rc1 { color: #68d391; }  /* comment */
+    .rk  { color: #90cdf4; font-weight: 700; } /* keyword */
+    .rs  { color: #fbd38d; } /* string */
+    .rf2 { color: #fc8181; } /* function */
+    .rv  { color: #b794f4; } /* variable */
+    .i1  { padding-left: 18px; }
+    .i2  { padding-left: 36px; }
+    .i3  { padding-left: 54px; }
+    .i4  { padding-left: 72px; }
+
+    .rules-table td code {
+      background: #f0f4f8; padding: 1px 5px; border-radius: 4px;
+      font-family: monospace; font-size: 12px; color: #e94560;
+    }
+
+    .info-box  { background: #ebf8ff; border-left: 4px solid #3182ce; border-radius: 6px; padding: 14px 18px; margin: 14px 0; font-size: 13px; color: #2c5282; }
+    .warn-box  { background: #fffaf0; border-left: 4px solid #dd6b20; border-radius: 6px; padding: 14px 18px; margin: 14px 0; font-size: 13px; color: #7b341e; }
+    .ok-box    { background: #f0fff4; border-left: 4px solid #38a169; border-radius: 6px; padding: 14px 18px; margin: 14px 0; font-size: 13px; color: #22543d; }
+
+    /* logic */
+    .logic-box {
+      background: #1a1a2e; color: #e2e8f0;
+      border-radius: 10px; padding: 20px 24px;
+      font-family: 'Courier New', monospace; font-size: 13px;
+      line-height: 1.9; overflow-x: auto;
+    }
+    .lc { color: #68d391; }
+    .lk { color: #90cdf4; font-weight: 700; }
+    .ls { color: #fbd38d; }
+    .lf { color: #e94560; }
+    .l1 { padding-left: 20px; }
+    .l2 { padding-left: 40px; }
+
+    /* dash preview */
+    .dash-prev { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 20px; margin-top: 12px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-bottom: 16px; }
+    .kpi { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px 16px; }
+    .kpi.kpi-r { border-left: 4px solid #e94560; }
+    .kpi.kpi-o { border-left: 4px solid #dd6b20; }
+    .kpi.kpi-b { border-left: 4px solid #3182ce; }
+    .kpi .kl { font-size: 11px; color: #718096; font-weight: 600; margin-bottom: 4px; }
+    .kpi .kv { font-size: 22px; font-weight: 700; }
+    .kpi .ks { font-size: 11px; color: #a0aec0; margin-top: 2px; }
+    .overdue-b { background: #fed7d7; color: #c53030; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 700; }
+    .warn-b    { background: #fefcbf; color: #744210; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 700; }
+
+    /* migration */
+    .mig { display: flex; gap: 0; margin: 16px 0; overflow-x: auto; }
+    .mig-step { flex: 1; min-width: 155px; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px 16px; }
+    .mig-step + .mig-step { margin-left: 8px; }
+    .mig-step .sp  { font-size: 10px; font-weight: 700; color: #718096; margin-bottom: 5px; }
+    .mig-step .st  { font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+    .mig-step ul   { padding-left: 14px; font-size: 12px; color: #4a5568; }
+    .mig-step li   { margin-bottom: 3px; }
+    .mig-step.mvp  { border-top: 3px solid #e94560; }
+    .mig-step.fut  { border-top: 3px solid #718096; }
+    .mig-arr { display: flex; align-items: center; color: #a0aec0; font-size: 20px; padding: 0 4px; margin-top: 28px; }
+
+    /* flow */
+    .flow-wrap { overflow-x: auto; }
+    .flow-row  { display: flex; align-items: flex-start; min-width: 860px; padding: 16px 0; }
+    .fc { display: flex; flex-direction: column; align-items: center; }
+    .fn { background: #fff; border: 2px solid #0f3460; border-radius: 8px; padding: 9px 13px; text-align: center; font-size: 12px; font-weight: 600; min-width: 118px; box-shadow: 0 2px 6px rgba(0,0,0,.07); }
+    .fn.s  { background: #0f3460; color: #fff; }
+    .fn.a  { border-color: #2b6cb0; background: #ebf4ff; color: #2b6cb0; }
+    .fn.o  { border-color: #276749; background: #f0fff4; color: #276749; }
+    .fa-h  { display: flex; align-items: center; color: #a0aec0; font-size: 20px; padding: 0 4px; margin-top: 20px; }
+    .fa-v  { color: #a0aec0; font-size: 18px; margin: 4px 0; }
+
+    /* firebase grid */
+    .fb-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+    .fb-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px 18px; }
+    .fb-card h4 { font-size: 13px; font-weight: 700; margin-bottom: 8px; }
+    .fb-card ul { padding-left: 16px; font-size: 12px; color: #4a5568; }
+    .fb-card li { margin-bottom: 4px; }
+
+    footer { text-align: center; padding: 32px; color: #a0aec0; font-size: 12px; }
+
+    @media (max-width: 640px) {
+      header { padding: 24px 20px; }
+      .section { padding: 20px 18px; }
+      .fb-grid { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="badge">設計ドキュメント v1.2</div>
+  <div class="badge-final">✅ 確定版</div>
+  <h1>🏗 オンボーディング基盤 構造設計書</h1>
+  <p>マルチプロダクト対応 オンボーディング管理システム</p>
+  <p>最中屋 × Genspark AI Developer</p>
+  <div class="meta">
+    <span>📅 2026-02-23</span>
+    <span>🔧 Firebase Blazeプラン</span>
+    <span>📦 MVP + 将来拡張設計</span>
+    <span>👥 MVP: 50事業所 → 将来: 200件+</span>
+  </div>
+  <div class="changelog">
+    <strong>v1.2 確定版 変更点：</strong>
+    loginSlug を自動生成（ランダム英数字8桁）に変更 ／
+    添付資料を外部URLのみに変更（Firebase Storage 不使用）／
+    organizations:users を 1:N 構造に変更 ／
+    organizationTaskStatuses に updatedByRole 追加 ／
+    comments に lastAdminReplyAt 追加 ／
+    Firestore Security Rules 基本方針を追加
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- TOC -->
+  <div class="toc">
+    <h2>目次</h2>
+    <ol>
+      <li><a href="#s1">システム機能一覧</a></li>
+      <li><a href="#s2">ユーザーロール・操作権限一覧</a></li>
+      <li><a href="#s3">データベース設計（ERレベル）</a> <span class="upd">v1.2更新</span></li>
+      <li><a href="#s4">期限タスク判定ロジック（フロント計算）</a></li>
+      <li><a href="#s5">管理者ダッシュボード 期限超過可視化仕様</a></li>
+      <li><a href="#s6">将来移行パス（A案→B案）</a></li>
+      <li><a href="#s7">Firestore Security Rules 基本方針</a> <span class="nw">v1.2新規</span></li>
+      <li><a href="#s8">画面遷移図</a></li>
+      <li><a href="#s9">Firebase 構成メモ</a></li>
+    </ol>
+  </div>
+
+  <!-- ===== S1: 機能一覧 ===== -->
+  <div class="section" id="s1">
+    <div class="section-header">
+      <div class="section-num">1</div>
+      <h2>システム機能一覧</h2>
+    </div>
+
+    <h3>認証・ログイン機能</h3>
+    <table>
+      <thead><tr><th>機能ID</th><th>機能名</th><th>説明</th><th>対象</th><th>フェーズ</th></tr></thead>
+      <tbody>
+        <tr><td>AUTH-01</td><td>事業所ログイン</td><td>事業所固有URL（自動生成スラグ）からメールアドレス＋PW入力</td><td><span class="b-org">事業所</span></td><td><span class="b-mvp">MVP</span></td></tr>
+        <tr><td>AUTH-02</td><td>管理者ログイン</td><td>管理者専用URLからログイン。全組織横断アクセス</td><td><span class="b-admin">管理者</span></td><td><span class="b-mvp">MVP</span></td></tr>
+        <tr><td>AUTH-03</td><td>管理者PW変更</td><td>現在PW → 新PW → 確認PW</td><td><span class="b-admin">管理者</span></td><td><span class="b-mvp">MVP</span></td></tr>
+        <tr><td>AUTH-04</td><td>事業所PW設定（管理者操作）</td><td>管理者が事業所の初期PW・リセットを代行</td><td><span class="b-admin">管理者</span></td><td><span class="b-mvp">MVP</span></td></tr>
+        <tr><td>AUTH-05</td><td>ログアウト</td><td>セッション終了</td><td><span class="b-both">共通</span></td><td><span class="b-mvp">MVP</span></td></tr>
+      </tbody>
+    </table>
+
+    <h3>組織・ユーザー管理機能</h3>
+    <table>
+      <thead><tr><th>機能ID</th><th>機能名</th><th>説明</th><th>対象</th><th>フェーズ</th></tr></thead>
+      <tbody>
+        <tr><td>ORG-01</td><td>組織登録</td><td>新規事業所登録。loginSlugは自動生成（英数字8桁）</td><td><span class="b-admin">管理者</span></td><td><span class="b-mvp">MVP</span></td></tr>
+        <tr><td>ORG-02</td><td>組織一覧表示</td><td>全事業所リスト・進捗サマリー</td><td><span class="b-admin">管理者</span></td><td><span class="b-mvp">MVP</span></td></tr>
+        <tr><td>ORG-03</td><td>組織詳細編集</td><td>事業所情報の編集・無効化</td><td><span class="b-admin">管理者</span></td><td><span class="b-mvp">MVP</span></td></tr>
+        <tr><td>ORG-04</td><td>管理者アカウント管理</td><td>管理者（最中屋社員）の追加・削除</td><td><span class="b-admin">管理者</span></td><td><span class="b-mvp">MVP</span></td></tr>
+        <tr><td>ORG-05</td><td>事業所ユーザー追加（将来）</td><td>1事業所に複数ユーザーを紐づける（1:N構造で設計済み）</td><td><span class="b-admin">管理者</span></td><td><span class="b-fut">将来</span></td></tr>
+        <tr><td>ORG-06</td><td>法人単位管理（将来）</td><td>複数事業所を法人グループとして束ねる</td><td><span class="b-admin">管理者</span></td><td><span class="b-fut">将来</span></td></tr>
+      </tbody>
+    </table>
+
+    <h3>プロジェクト・フェーズ・タスク管理機能</h3>
+    <table>
+      <thead><tr><th>機能ID</th><th>機能名</th><th>説明</th><th>対象</th><th>フェーズ</th></tr></thead>
+      <tbody>
+        <tr><td>PROJ-01</td><td>プロジェクト作成</td><td>テンプレートから組織にプロジェクトを割り当て</td><td><span class="b-admin">管理者</span></td><td><span class="b-mvp">MVP</span></td></tr>
+        <tr><td>PROJ-02</td><td>フェーズテンプレート管理</td><td>フェーズ構成の雛形作成・編集</td><td><span class="b-admin">管理者</span></td><td><span class="b-mvp">MVP</span></td></tr>
+        <tr><td>PROJ-03</td><td>タスク定義管理</td><td>タスク内容・説明・外部URL添付の雛形設定</td><td><span class="b-admin">管理者</span></td><td><span class="b-mvp">MVP</span></td></tr>
+        <tr><td>PROJ-04</td><td>タスクステータス更新</td><td>未着手／対応中／完了／要支援 の変更</td><td><span class="b-both">共通</span></td><td><span class="b-mvp">MVP</span></td></tr>
+        <tr><td>PROJ-05</td><td>タスク期日設定・変更</td><td>管理者がdueDate（期日）を設定・変更</td><td><span class="b-admin">管理者</span></td><td><span class="b-mvp">MVP</span></td></tr>
+        <tr><td>PROJ-06</td><td>期限超過タスク表示</td><td>today > dueDate かつ未完了 をフロントで強調表示</td><td><span class="b-both">共通</span></td><td><span class="b-mvp">MVP</span></td></tr>
+        <tr><td>PROJ-07</td><td>overdueDays 表示</td><td>期限超過日数をフロントで計算・表示</td><td><span class="b-both">共通</span></td><td><span class="b-mvp">MVP</span></td></tr>
+        <tr><td>PROJ-08</td><td>外部URL添付資料参照</td><td>タスクに紐づく外部URL（PDF・動画）のリンク表示</td><td><span class="b-both">共通</span></td><td><span class="b-mvp">MVP</span></td></tr>
+        <tr><td>PROJ-09</td><td>支援フラグ管理</td><td>事業所が「支援依頼」を立てる。管理者が確認・解除</td><td><span class="b-both">共通</span></td><td><span class="b-mvp">MVP</span></td></tr>
+        <tr><td>PROJ-10</td><td>マルチプロダクト対応</td><td>別プロダクトのテンプレートを追加</td><td><span class="b-admin">管理者</span></td><td><span class="b-fut">将来</span></td></tr>
+      </tbody>
+    </table>
+
+    <h3>ダッシュボード・可視化機能</h3>
+    <table>
+      <thead><tr><th>機能ID</th><th>機能名</th><th>説明</th><th>対象</th><th>フェーズ</th></tr></thead>
+      <tbody>
+        <tr><td>DASH-01</td><td>全組織進捗サマリー</td><td>全組織プロジェクト進捗率の一覧表示</td><td><span class="b-admin">管理者</span></td><td><span class="b-mvp">MVP</span></td></tr>
+        <tr><td>DASH-02</td><td>フェーズ別滞留状況</td><td>どのフェーズで止まっている組織が多いかを表示</td><td><span class="b-admin">管理者</span></td><td><span class="b-mvp">MVP</span></td></tr>
+        <tr><td>DASH-03</td><td>期限超過タスク一覧</td><td>overdue判定タスクを組織横断・超過日数順で一覧表示</td><td><span class="b-admin">管理者</span></td><td><span class="b-mvp">MVP</span></td></tr>
+        <tr><td>DASH-04</td><td>支援依頼発生組織一覧</td><td>支援フラグが立っている組織・タスクの一覧</td><td><span class="b-admin">管理者</span></td><td><span class="b-mvp">MVP</span></td></tr>
+        <tr><td>DASH-05</td><td>コメント未返信一覧</td><td>事業所からのコメントで管理者未返信をハイライト</td><td><span class="b-admin">管理者</span></td><td><span class="b-mvp">MVP</span></td></tr>
+        <tr><td>DASH-06</td><td>自組織の進捗表示</td><td>事業所が自身のプロジェクト進捗を確認</td><td><span class="b-org">事業所</span></td><td><span class="b-mvp">MVP</span></td></tr>
+        <tr><td>DASH-07</td><td>自組織の期限超過アラート</td><td>事業所ダッシュボードに期限超過タスクをアラート表示</td><td><span class="b-org">事業所</span></td><td><span class="b-mvp">MVP</span></td></tr>
+        <tr><td>DASH-08</td><td>フェーズ完了日数分析</td><td>平均完了日数・支援工数の可視化</td><td><span class="b-admin">管理者</span></td><td><span class="b-fut">将来</span></td></tr>
+      </tbody>
+    </table>
+
+    <h3>コミュニケーション機能</h3>
+    <table>
+      <thead><tr><th>機能ID</th><th>機能名</th><th>説明</th><th>対象</th><th>フェーズ</th></tr></thead>
+      <tbody>
+        <tr><td>COM-01</td><td>タスクコメント投稿</td><td>タスク単位でコメントを投稿（テキスト）</td><td><span class="b-both">共通</span></td><td><span class="b-mvp">MVP</span></td></tr>
+        <tr><td>COM-02</td><td>コメント履歴表示</td><td>タスク内のスレッド表示（投稿者・日時付き）</td><td><span class="b-both">共通</span></td><td><span class="b-mvp">MVP</span></td></tr>
+        <tr><td>COM-03</td><td>ダッシュボード内通知</td><td>新着コメント・ステータス変更を画面上で通知</td><td><span class="b-both">共通</span></td><td><span class="b-mvp">MVP</span></td></tr>
+        <tr><td>COM-04</td><td>メール通知（将来）</td><td>コメント投稿・期限超過時のメール送信</td><td><span class="b-both">共通</span></td><td><span class="b-fut">将来</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ===== S2: 権限一覧 ===== -->
+  <div class="section" id="s2">
+    <div class="section-header">
+      <div class="section-num">2</div>
+      <h2>ユーザーロール・操作権限一覧</h2>
+    </div>
+    <div class="info-box">ロールは <strong>admin（管理者）</strong> と <strong>organization（事業所）</strong> の2種類。将来的に <strong>viewer / super_admin</strong> の追加を想定。</div>
+    <table>
+      <thead><tr><th>操作カテゴリ</th><th>操作内容</th><th style="text-align:center">管理者</th><th style="text-align:center">事業所</th><th>備考</th></tr></thead>
+      <tbody>
+        <tr><td rowspan="3"><strong>認証</strong></td><td>自身のPW変更</td><td style="text-align:center"><span class="b-yes">✓ 可</span></td><td style="text-align:center"><span class="b-no">✗ 不可</span></td><td>事業所PW変更は管理者のみ</td></tr>
+        <tr><td>事業所のPW設定・変更</td><td style="text-align:center"><span class="b-yes">✓ 可</span></td><td style="text-align:center"><span class="b-no">✗ 不可</span></td><td></td></tr>
+        <tr><td>ログアウト</td><td style="text-align:center"><span class="b-yes">✓ 可</span></td><td style="text-align:center"><span class="b-yes">✓ 可</span></td><td></td></tr>
+        <tr><td rowspan="4"><strong>組織管理</strong></td><td>組織の新規登録（loginSlug自動生成）</td><td style="text-align:center"><span class="b-yes">✓ 可</span></td><td style="text-align:center"><span class="b-no">✗ 不可</span></td><td></td></tr>
+        <tr><td>全組織の一覧閲覧</td><td style="text-align:center"><span class="b-yes">✓ 可</span></td><td style="text-align:center"><span class="b-no">✗ 不可</span></td><td>事業所は自組織のみ</td></tr>
+        <tr><td>組織情報の編集</td><td style="text-align:center"><span class="b-yes">✓ 可</span></td><td style="text-align:center"><span class="b-no">✗ 不可</span></td><td></td></tr>
+        <tr><td>管理者アカウントの追加・削除</td><td style="text-align:center"><span class="b-yes">✓ 可</span></td><td style="text-align:center"><span class="b-no">✗ 不可</span></td><td></td></tr>
+        <tr><td rowspan="5"><strong>プロジェクト管理</strong></td><td>プロジェクトの作成・割り当て</td><td style="text-align:center"><span class="b-yes">✓ 可</span></td><td style="text-align:center"><span class="b-no">✗ 不可</span></td><td></td></tr>
+        <tr><td>フェーズ・タスクテンプレートの作成・編集</td><td style="text-align:center"><span class="b-yes">✓ 可</span></td><td style="text-align:center"><span class="b-no">✗ 不可</span></td><td></td></tr>
+        <tr><td>自組織プロジェクトの閲覧</td><td style="text-align:center"><span class="b-yes">✓ 可</span></td><td style="text-align:center"><span class="b-yes">✓ 可</span></td><td>事業所は自組織のみ</td></tr>
+        <tr><td>タスク期日（dueDate）の設定・変更</td><td style="text-align:center"><span class="b-yes">✓ 可</span></td><td style="text-align:center"><span class="b-no">✗ 不可</span></td><td>管理者主導モデル</td></tr>
+        <tr><td>期限超過タスク一覧の閲覧</td><td style="text-align:center"><span class="b-yes">✓ 全組織</span></td><td style="text-align:center"><span class="b-part">△ 自組織のみ</span></td><td></td></tr>
+        <tr><td rowspan="4"><strong>タスク操作</strong></td><td>タスクステータスの変更</td><td style="text-align:center"><span class="b-yes">✓ 可</span></td><td style="text-align:center"><span class="b-yes">✓ 可</span></td><td>事業所は自組織のみ</td></tr>
+        <tr><td>支援フラグの立て・解除</td><td style="text-align:center"><span class="b-yes">✓ 可</span></td><td style="text-align:center"><span class="b-part">△ 立てのみ</span></td><td>解除は管理者のみ</td></tr>
+        <tr><td>外部URL添付資料の閲覧</td><td style="text-align:center"><span class="b-yes">✓ 可</span></td><td style="text-align:center"><span class="b-yes">✓ 可</span></td><td></td></tr>
+        <tr><td>外部URL添付資料の追加・管理</td><td style="text-align:center"><span class="b-yes">✓ 可</span></td><td style="text-align:center"><span class="b-no">✗ 不可</span></td><td></td></tr>
+        <tr><td rowspan="3"><strong>コメント</strong></td><td>コメントの投稿</td><td style="text-align:center"><span class="b-yes">✓ 可</span></td><td style="text-align:center"><span class="b-yes">✓ 可</span></td><td></td></tr>
+        <tr><td>コメントの削除</td><td style="text-align:center"><span class="b-yes">✓ 可</span></td><td style="text-align:center"><span class="b-part">△ 自身のみ</span></td><td></td></tr>
+        <tr><td>全コメント一覧（未返信含む）閲覧</td><td style="text-align:center"><span class="b-yes">✓ 可</span></td><td style="text-align:center"><span class="b-no">✗ 不可</span></td><td></td></tr>
+        <tr><td rowspan="4"><strong>ダッシュボード</strong></td><td>全組織進捗・滞留ダッシュボード閲覧</td><td style="text-align:center"><span class="b-yes">✓ 可</span></td><td style="text-align:center"><span class="b-no">✗ 不可</span></td><td></td></tr>
+        <tr><td>自組織進捗ダッシュボード閲覧</td><td style="text-align:center"><span class="b-yes">✓ 可</span></td><td style="text-align:center"><span class="b-yes">✓ 可</span></td><td></td></tr>
+        <tr><td>期限超過タスク一覧（全組織）</td><td style="text-align:center"><span class="b-yes">✓ 可</span></td><td style="text-align:center"><span class="b-no">✗ 不可</span></td><td></td></tr>
+        <tr><td>ダッシュボード内通知の確認</td><td style="text-align:center"><span class="b-yes">✓ 可</span></td><td style="text-align:center"><span class="b-yes">✓ 可</span></td><td></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ===== S3: DB設計 ===== -->
+  <div class="section updated" id="s3">
+    <div class="section-header">
+      <div class="section-num upd">3</div>
+      <h2>データベース設計（ERレベル）<span class="vtag upd">v1.2 更新</span></h2>
+    </div>
+
+    <div class="info-box">
+      Firebase Firestore（NoSQL）採用。パスワードは <strong>Firebase Authentication のみ</strong> で管理。<br>
+      overdueFlag はDBに保存しない（フロントで dueDate + status から計算）。<br>
+      Firebase Storage は <strong>MVP では使用しない</strong>。添付資料は外部URLのみ。
+    </div>
+
+    <div style="display:flex; gap:14px; margin-bottom:16px; flex-wrap:wrap; font-size:12px;">
+      <span>🟡 黄枠：既存エンティティ フィールド追加</span>
+      <span>🟢 緑枠：新規追加エンティティ（将来用）</span>
+      <span>🔵 青枠：構造変更エンティティ</span>
+      <span style="background:#f0fff4; padding:1px 6px; border-radius:3px;">緑背景：v1.2 追加フィールド（MVP）</span>
+      <span style="background:#fffff0; padding:1px 6px; border-radius:3px;">黄背景：将来実装フィールド</span>
+      <span style="background:#ebf8ff; padding:1px 6px; border-radius:3px;">青背景：構造変更フィールド</span>
+    </div>
+
+    <h3>エンティティ一覧（コレクション定義）</h3>
+    <div class="er-wrap">
+      <div class="er-diagram">
+
+        <!-- organizations -->
+        <div class="er-ent e-chg">
+          <div class="er-head"><span>🏢 organizations</span><span style="font-size:10px;background:rgba(255,255,255,.2);padding:1px 6px;border-radius:5px;">構造変更</span></div>
+          <div class="er-f"><span class="pk">PK</span> id <span class="tp">string</span></div>
+          <div class="er-f">name <span class="tp">string</span></div>
+          <div class="er-f">email <span class="tp">string</span></div>
+          <div class="er-f f-chg">loginSlug <span class="fc">変更</span><span class="tp">string（自動生成）</span></div>
+          <div class="er-f">isActive <span class="tp">boolean</span></div>
+          <div class="er-f">createdAt <span class="tp">timestamp</span></div>
+          <div class="er-f">updatedAt <span class="tp">timestamp</span></div>
+        </div>
+
+        <!-- users (1:N対応) -->
+        <div class="er-ent e-chg">
+          <div class="er-head"><span>👤 users</span><span style="font-size:10px;background:rgba(255,255,255,.2);padding:1px 6px;border-radius:5px;">1:N対応</span></div>
+          <div class="er-f"><span class="pk">PK</span> uid <span class="tp">string (Auth UID)</span></div>
+          <div class="er-f f-chg"><span class="fk">FK</span> organizationId <span class="fc">変更</span><span class="tp">string? (nullable=admin)</span></div>
+          <div class="er-f">role <span class="tp">enum: admin / org</span></div>
+          <div class="er-f">displayName <span class="tp">string</span></div>
+          <div class="er-f">email <span class="tp">string</span></div>
+          <div class="er-f f-chg">isPrimary <span class="fc">新規</span><span class="tp">boolean</span></div>
+          <div class="er-f">isActive <span class="tp">boolean</span></div>
+          <div class="er-f">createdAt <span class="tp">timestamp</span></div>
+        </div>
+
+        <!-- projectTemplates -->
+        <div class="er-ent">
+          <div class="er-head">📋 projectTemplates</div>
+          <div class="er-f"><span class="pk">PK</span> id <span class="tp">string</span></div>
+          <div class="er-f">name <span class="tp">string</span></div>
+          <div class="er-f">description <span class="tp">string</span></div>
+          <div class="er-f">productType <span class="tp">string</span></div>
+          <div class="er-f">isActive <span class="tp">boolean</span></div>
+          <div class="er-f">createdAt <span class="tp">timestamp</span></div>
+        </div>
+
+        <!-- phaseTemplates -->
+        <div class="er-ent">
+          <div class="er-head">🔖 phaseTemplates</div>
+          <div class="er-f"><span class="pk">PK</span> id <span class="tp">string</span></div>
+          <div class="er-f"><span class="fk">FK</span> projectTemplateId <span class="tp">string</span></div>
+          <div class="er-f">name <span class="tp">string</span></div>
+          <div class="er-f">order <span class="tp">number</span></div>
+          <div class="er-f">description <span class="tp">string</span></div>
+        </div>
+
+        <!-- taskTemplates -->
+        <div class="er-ent e-chg">
+          <div class="er-head"><span>✅ taskTemplates</span><span style="font-size:10px;background:rgba(255,255,255,.2);padding:1px 6px;border-radius:5px;">URL変更</span></div>
+          <div class="er-f"><span class="pk">PK</span> id <span class="tp">string</span></div>
+          <div class="er-f"><span class="fk">FK</span> phaseTemplateId <span class="tp">string</span></div>
+          <div class="er-f">title <span class="tp">string</span></div>
+          <div class="er-f">description <span class="tp">string</span></div>
+          <div class="er-f">order <span class="tp">number</span></div>
+          <div class="er-f f-chg">attachmentUrls <span class="fc">変更</span><span class="tp">array&lt;{label,url}&gt;</span></div>
+        </div>
+
+        <!-- organizationProjects -->
+        <div class="er-ent">
+          <div class="er-head">🗂 organizationProjects</div>
+          <div class="er-f"><span class="pk">PK</span> id <span class="tp">string</span></div>
+          <div class="er-f"><span class="fk">FK</span> organizationId <span class="tp">string</span></div>
+          <div class="er-f"><span class="fk">FK</span> projectTemplateId <span class="tp">string</span></div>
+          <div class="er-f">name <span class="tp">string</span></div>
+          <div class="er-f">status <span class="tp">enum</span></div>
+          <div class="er-f">startedAt <span class="tp">timestamp</span></div>
+          <div class="er-f">completedAt <span class="tp">timestamp?</span></div>
+        </div>
+
+        <!-- organizationTaskStatuses ★v1.2更新 -->
+        <div class="er-ent e-upd">
+          <div class="er-head"><span>📊 organizationTaskStatuses</span><span style="font-size:10px;background:rgba(255,255,255,.2);padding:1px 6px;border-radius:5px;">v1.2更新</span></div>
+          <div class="er-f"><span class="pk">PK</span> id <span class="tp">string</span></div>
+          <div class="er-f"><span class="fk">FK</span> orgProjectId <span class="tp">string</span></div>
+          <div class="er-f"><span class="fk">FK</span> taskTemplateId <span class="tp">string</span></div>
+          <div class="er-f">status <span class="tp">enum: 未着手/対応中/完了/要支援</span></div>
+          <div class="er-f">supportFlag <span class="tp">boolean</span></div>
+          <div class="er-f f-new">dueDate <span class="fn">v1.1</span><span class="tp">timestamp?</span></div>
+          <div class="er-f f-new">updatedByRole <span class="fn">v1.2新規</span><span class="tp">enum: admin / org</span></div>
+          <div class="er-f f-fut">reminderSent <span class="ft">将来</span><span class="tp">boolean</span></div>
+          <div class="er-f f-fut">reminderSentAt <span class="ft">将来</span><span class="tp">timestamp?</span></div>
+          <div class="er-f">updatedAt <span class="tp">timestamp</span></div>
+          <div class="er-f">updatedBy <span class="tp">string (uid)</span></div>
+        </div>
+
+        <!-- comments ★v1.2更新 -->
+        <div class="er-ent e-upd">
+          <div class="er-head"><span>💬 comments</span><span style="font-size:10px;background:rgba(255,255,255,.2);padding:1px 6px;border-radius:5px;">v1.2更新</span></div>
+          <div class="er-f"><span class="pk">PK</span> id <span class="tp">string</span></div>
+          <div class="er-f"><span class="fk">FK</span> taskStatusId <span class="tp">string</span></div>
+          <div class="er-f"><span class="fk">FK</span> authorUid <span class="tp">string</span></div>
+          <div class="er-f">authorRole <span class="tp">enum: admin / org</span></div>
+          <div class="er-f">body <span class="tp">string</span></div>
+          <div class="er-f">isAdminReplied <span class="tp">boolean</span></div>
+          <div class="er-f f-new">lastAdminReplyAt <span class="fn">v1.2新規</span><span class="tp">timestamp?</span></div>
+          <div class="er-f">createdAt <span class="tp">timestamp</span></div>
+          <div class="er-f">deletedAt <span class="tp">timestamp?</span></div>
+        </div>
+
+        <!-- notificationLogs ★将来用 -->
+        <div class="er-ent e-new">
+          <div class="er-head"><span>🔔 notificationLogs</span><span style="font-size:10px;background:rgba(255,255,255,.2);padding:1px 6px;border-radius:5px;">将来用・新規</span></div>
+          <div class="er-f"><span class="pk">PK</span> id <span class="tp">string</span></div>
+          <div class="er-f"><span class="fk">FK</span> taskStatusId <span class="tp">string</span></div>
+          <div class="er-f"><span class="fk">FK</span> organizationId <span class="tp">string</span></div>
+          <div class="er-f">type <span class="tp">enum: overdue/reminder/comment</span></div>
+          <div class="er-f">channel <span class="tp">enum: email/dashboard</span></div>
+          <div class="er-f">sentTo <span class="tp">string (email)</span></div>
+          <div class="er-f">status <span class="tp">enum: sent/failed/pending</span></div>
+          <div class="er-f">sentAt <span class="tp">timestamp?</span></div>
+          <div class="er-f">createdAt <span class="tp">timestamp</span></div>
+        </div>
+
+      </div>
+    </div>
+
+    <h3>フィールド追加の補足説明（v1.2）</h3>
+    <table>
+      <thead><tr><th>エンティティ</th><th>フィールド</th><th>追加理由・用途</th></tr></thead>
+      <tbody>
+        <tr class="r-upd"><td>organizations</td><td>loginSlug（自動生成）</td><td>管理者が任意設定するとスペルミス・重複リスクがあるため、登録時にランダム英数字8桁を自動生成。管理者への通知URLはシステムが発行する。</td></tr>
+        <tr class="r-new"><td>users</td><td>isPrimary</td><td>1:N構造に変更したため、事業所の主担当ユーザーを識別するフラグ。MVP段階では常にtrue（1ユーザー）。将来の複数ユーザー追加時に主担当の特定に使用。</td></tr>
+        <tr class="r-upd"><td>taskTemplates</td><td>attachmentUrls → array&lt;{label, url}&gt;</td><td>Firebase Storageを使わず外部URLのみとするため、単純なURL配列から{ラベル名, URL}のオブジェクト配列に変更。表示名付きのリンクを複数登録可能。</td></tr>
+        <tr class="r-new"><td>organizationTaskStatuses</td><td>updatedByRole</td><td>ステータス変更が管理者操作か事業所操作かを記録。管理者ダッシュボードで「事業所が自力で更新したか」「管理者が代理更新したか」を分析できる。将来の支援工数可視化にも活用。</td></tr>
+        <tr class="r-new"><td>comments</td><td>lastAdminReplyAt</td><td>管理者が返信したタイムスタンプを個別コメントではなくタスクステータスレベルで保持。ダッシュボードの「コメント未返信一覧」の高速クエリに使用。全コメントをスキャンせずに最終管理者返信日を取得可能。</td></tr>
+      </tbody>
+    </table>
+
+    <h3>エンティティ間リレーション</h3>
+    <div class="relations">
+      <div class="rel"><span class="rf">organizations</span><span class="ra">1 ──── N</span><span class="rt">users</span><span class="rn">（1組織 = 複数ユーザー可。MVP段階は1ユーザー）</span><span class="rc">✓ v1.2変更</span></div>
+      <div class="rel"><span class="rf">organizations</span><span class="ra">1 ──── N</span><span class="rt">organizationProjects</span><span class="rn">（1組織 = 複数プロジェクト）</span></div>
+      <div class="rel"><span class="rf">projectTemplates</span><span class="ra">1 ──── N</span><span class="rt">phaseTemplates</span><span class="rn">（サブコレクション）</span></div>
+      <div class="rel"><span class="rf">phaseTemplates</span><span class="ra">1 ──── N</span><span class="rt">taskTemplates</span><span class="rn">（サブコレクション）</span></div>
+      <div class="rel"><span class="rf">projectTemplates</span><span class="ra">1 ──── N</span><span class="rt">organizationProjects</span><span class="rn">（1テンプレートを複数組織に適用）</span></div>
+      <div class="rel"><span class="rf">organizationProjects</span><span class="ra">1 ──── N</span><span class="rt">organizationTaskStatuses</span><span class="rn">（タスク数分のステータスレコード）</span></div>
+      <div class="rel"><span class="rf">taskTemplates</span><span class="ra">1 ──── N</span><span class="rt">organizationTaskStatuses</span><span class="rn">（定義 ↔ 組織ごとステータス）</span></div>
+      <div class="rel"><span class="rf">organizationTaskStatuses</span><span class="ra">1 ──── N</span><span class="rt">comments</span><span class="rn">（1タスク = 複数コメント）</span></div>
+      <div class="rel"><span class="rf">organizationTaskStatuses</span><span class="ra">1 ──── N</span><span class="rt">notificationLogs</span><span class="rn">（将来：1タスク = 複数通知ログ）</span></div>
+    </div>
+
+    <h3>Firestore コレクションパス一覧</h3>
+    <table>
+      <thead><tr><th>コレクション</th><th>パス例</th><th>備考</th></tr></thead>
+      <tbody>
+        <tr><td>組織</td><td><code>/organizations/{orgId}</code></td><td>loginSlug は自動生成</td></tr>
+        <tr class="r-upd"><td>ユーザー（1:N対応）</td><td><code>/users/{uid}</code></td><td>organizationId で絞り込み。isPrimaryで主担当識別</td></tr>
+        <tr><td>プロジェクトテンプレート</td><td><code>/projectTemplates/{templateId}</code></td><td></td></tr>
+        <tr><td>フェーズテンプレート</td><td><code>/projectTemplates/{tId}/phases/{phaseId}</code></td><td>サブコレクション</td></tr>
+        <tr class="r-upd"><td>タスクテンプレート（外部URL対応）</td><td><code>/projectTemplates/{tId}/phases/{pId}/tasks/{taskId}</code></td><td>attachmentUrls: [{label, url}]</td></tr>
+        <tr><td>組織プロジェクト</td><td><code>/organizationProjects/{orgProjectId}</code></td><td></td></tr>
+        <tr class="r-upd"><td>タスクステータス（v1.2更新）</td><td><code>/organizationProjects/{opId}/taskStatuses/{statusId}</code></td><td>dueDate・updatedByRole・reminderSent含む</td></tr>
+        <tr class="r-upd"><td>コメント（v1.2更新）</td><td><code>/organizationProjects/{opId}/taskStatuses/{sId}/comments/{cId}</code></td><td>lastAdminReplyAt 追加</td></tr>
+        <tr><td>通知ログ（将来用）</td><td><code>/notificationLogs/{logId}</code></td><td>Cloud Functions 導入時に使用</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ===== S4: フロント判定ロジック ===== -->
+  <div class="section" id="s4">
+    <div class="section-header">
+      <div class="section-num">4</div>
+      <h2>期限タスク判定ロジック（フロント計算）</h2>
+    </div>
+    <div class="ok-box">✅ <strong>MVP確定（A案）</strong>：overdueFlag はDBに保存しない。画面表示時に dueDate + status から JS でリアルタイム計算する。</div>
+    <h3>判定条件の定義</h3>
+    <table>
+      <thead><tr><th>状態</th><th>条件</th><th>表示色</th><th>表示ラベル</th></tr></thead>
+      <tbody>
+        <tr><td>通常</td><td>dueDate なし、または today ≤ dueDate（4日以上先）</td><td>デフォルト</td><td>期日: YYYY/MM/DD</td></tr>
+        <tr><td>期限直前</td><td>0 &lt; (dueDate − today) ≤ 3日 AND status ≠ 完了</td><td>⚠️ オレンジ</td><td>あと N日</td></tr>
+        <tr><td><strong>期限超過（overdue）</strong></td><td>today &gt; dueDate AND status ≠ 完了</td><td>🔴 レッド</td><td>N日超過</td></tr>
+        <tr><td>完了済み</td><td>status = 完了（dueDate 問わず）</td><td>✅ グリーン</td><td>完了</td></tr>
+      </tbody>
+    </table>
+    <h3>フロント判定ロジック（疑似コード）</h3>
+    <div class="logic-box">
+      <div><span class="lc">// ① 今日の日付（時刻なし）を取得</span></div>
+      <div><span class="lk">const</span> today = <span class="lf">startOfDay</span>(<span class="lk">new</span> Date());</div>
+      <br>
+      <div><span class="lc">// ② タスクごとに期限状態を計算</span></div>
+      <div><span class="lk">function</span> <span class="lf">calcDeadlineStatus</span>(task) {</div>
+      <div class="l1"><span class="lk">if</span> (!task.dueDate) <span class="lk">return</span> { state: <span class="ls">'none'</span> };</div>
+      <div class="l1"><span class="lk">if</span> (task.status === <span class="ls">'完了'</span>) <span class="lk">return</span> { state: <span class="ls">'done'</span> };</div>
+      <div class="l1"><span class="lk">const</span> due = <span class="lf">startOfDay</span>(task.dueDate.toDate());</div>
+      <div class="l1"><span class="lk">const</span> diffDays = <span class="lf">diffInDays</span>(due, today); <span class="lc">// 正=残り, 負=超過</span></div>
+      <div class="l1"><span class="lk">if</span> (diffDays &lt; 0) <span class="lk">return</span> { state: <span class="ls">'overdue'</span>,  overdueDays: Math.abs(diffDays) };</div>
+      <div class="l1"><span class="lk">if</span> (diffDays &lt;= 3) <span class="lk">return</span> { state: <span class="ls">'warning'</span>,  remainDays: diffDays };</div>
+      <div class="l1"><span class="lk">return</span> { state: <span class="ls">'normal'</span>, remainDays: diffDays };</div>
+      <div>}</div>
+      <br>
+      <div><span class="lc">// ③ ダッシュボード用：超過タスク抽出・超過日数順ソート</span></div>
+      <div><span class="lk">const</span> overdueTasks = allTasks</div>
+      <div class="l1">.<span class="lf">filter</span>(t =&gt; <span class="lf">calcDeadlineStatus</span>(t).state === <span class="ls">'overdue'</span>)</div>
+      <div class="l1">.<span class="lf">sort</span>((a, b) =&gt; b.overdueDays - a.overdueDays);</div>
+    </div>
+  </div>
+
+  <!-- ===== S5: ダッシュボード可視化仕様 ===== -->
+  <div class="section" id="s5">
+    <div class="section-header">
+      <div class="section-num">5</div>
+      <h2>管理者ダッシュボード 期限超過可視化仕様</h2>
+    </div>
+    <h3>① KPIウィジェット（ページ上部）</h3>
+    <div class="dash-prev">
+      <div style="font-size:11px;color:#718096;font-weight:600;margin-bottom:10px;">── 管理者ダッシュボード 上部ウィジェット（イメージ）──</div>
+      <div class="kpi-grid">
+        <div class="kpi kpi-r"><div class="kl">🔴 期限超過タスク</div><div class="kv">8</div><div class="ks">対象組織 5件 ／ 最大超過 12日</div></div>
+        <div class="kpi kpi-o"><div class="kl">⚠️ 期限3日以内タスク</div><div class="kv">13</div><div class="ks">要注意 ／ 期限切れ予備軍</div></div>
+        <div class="kpi kpi-b"><div class="kl">💬 コメント未返信</div><div class="kv">4</div><div class="ks">うち支援依頼あり 2件</div></div>
+      </div>
+    </div>
+    <h3>② 期限超過タスク一覧テーブル</h3>
+    <div class="dash-prev">
+      <div style="background:#1a1a2e;color:#fff;padding:10px 16px;font-size:12px;font-weight:700;border-radius:8px 8px 0 0;">🔴 期限超過タスク一覧（超過日数の多い順）</div>
+      <table style="margin:0;">
+        <thead><tr><th>超過</th><th>事業所名</th><th>プロジェクト</th><th>フェーズ</th><th>タスク名</th><th>期日</th><th>ステータス</th></tr></thead>
+        <tbody>
+          <tr><td><span class="overdue-b">12日超過</span></td><td>〇〇介護事業所</td><td>介護情報基盤導入</td><td>Phase B: 登録</td><td>利用者情報の登録</td><td>2026/02/11</td><td>対応中</td></tr>
+          <tr><td><span class="overdue-b">7日超過</span></td><td>△△ケアサービス</td><td>介護情報基盤導入</td><td>Phase A: 認証基盤</td><td>IDプロバイダ設定</td><td>2026/02/16</td><td>未着手</td></tr>
+          <tr><td><span class="warn-b">2日超過</span></td><td>□□訪問看護</td><td>介護情報基盤導入</td><td>Phase C: 環境準備</td><td>ネットワーク設定確認</td><td>2026/02/21</td><td>対応中</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>③ 表示仕様まとめ</h3>
+    <table>
+      <thead><tr><th>要素</th><th>仕様</th><th>算出方法</th></tr></thead>
+      <tbody>
+        <tr><td>overdueDays（超過日数）</td><td>「N日超過」と表示。赤バッジ</td><td>Math.abs(diffInDays(dueDate, today))</td></tr>
+        <tr><td>remainDays（残り日数）</td><td>「あとN日」と表示。オレンジバッジ（3日以内）</td><td>diffInDays(dueDate, today)</td></tr>
+        <tr><td>ソート順</td><td>超過日数の多い順（緊急度順）</td><td>overdueDays DESC</td></tr>
+        <tr><td>フィルター</td><td>全組織 / 特定組織 / フェーズ別の絞り込み</td><td>クライアントサイドfilter</td></tr>
+        <tr><td>完了タスク</td><td>status=完了 は overdue判定・一覧表示しない</td><td>calcDeadlineStatus内で除外</td></tr>
+        <tr><td>dueDate未設定タスク</td><td>超過一覧には表示しない</td><td>dueDate=null は除外</td></tr>
+      </tbody>
+    </table>
+    <div class="info-box">📌 <strong>管理者主導モデルの設計方針</strong>：顧客（事業所）は必要なタイミングのみログインします。期限超過の検知・対応アクションは<strong>管理者ダッシュボードでの能動的な確認</strong>が主軸。将来のメール通知（B案）はこの仕組みを補完する位置づけです。</div>
+  </div>
+
+  <!-- ===== S6: 移行パス ===== -->
+  <div class="section" id="s6">
+    <div class="section-header">
+      <div class="section-num">6</div>
+      <h2>将来移行パス（A案 → B案）</h2>
+    </div>
+    <div class="mig">
+      <div class="mig-step mvp"><div class="sp">現在 / MVP</div><div class="st">A案：フロント計算</div><ul><li>dueDate をFirestoreに保存</li><li>overdueFlag はDB保存なし</li><li>画面表示時にJS計算</li><li>reminderSent=false（初期値）</li></ul></div>
+      <div class="mig-arr">→</div>
+      <div class="mig-step fut"><div class="sp">将来 Step1</div><div class="st">Cloud Functions 導入</div><ul><li>毎朝6時に定期実行</li><li>overdueタスクを検索</li><li>reminderSent=falseのみ処理</li><li>メール送信（SendGrid等）</li></ul></div>
+      <div class="mig-arr">→</div>
+      <div class="mig-step fut"><div class="sp">将来 Step2</div><div class="st">通知ログ活用</div><ul><li>notificationLogsに記録</li><li>reminderSent=true 更新</li><li>送信失敗時のリトライ</li><li>管理画面で送信履歴確認</li></ul></div>
+      <div class="mig-arr">→</div>
+      <div class="mig-step fut"><div class="sp">将来 Step3</div><div class="st">B案：完全自動化</div><ul><li>リマインダー設定（N日前）</li><li>通知チャネル拡張</li><li>送信工数レポート</li></ul></div>
+    </div>
+    <div class="ok-box">✅ MVP段階で追加した <code>dueDate</code> / <code>reminderSent</code> / <code>notificationLogs</code> はそのまま将来のB案でも使用します。移行時にデータ移行・スキーマ変更は不要です。</div>
+  </div>
+
+  <!-- ===== S7: Security Rules ===== -->
+  <div class="section new-sec" id="s7">
+    <div class="section-header">
+      <div class="section-num nw">7</div>
+      <h2>Firestore Security Rules 基本方針<span class="vtag nw">v1.2 新規</span></h2>
+    </div>
+
+    <div class="info-box">
+      Security Rules はFirestore上でデータアクセスを制御するルールです。<br>
+      <strong>フロントエンド（HTML/JS）のコードは誰でも見られる</strong>ため、Rules を正しく設定することがセキュリティの要となります。
+    </div>
+
+    <h3>① ルール設計の基本原則</h3>
+    <table>
+      <thead><tr><th>#</th><th>原則</th><th>内容</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>デフォルト拒否</td><td>明示的に許可しない限りすべてのアクセスを拒否する</td></tr>
+        <tr><td>2</td><td>ロールベースアクセス制御</td><td>Firebase Auth の Custom Claims（role: admin / org）でロールを判定</td></tr>
+        <tr><td>3</td><td>組織スコープの強制</td><td>事業所ユーザーは自組織（organizationId）のデータのみ読み書き可能</td></tr>
+        <tr><td>4</td><td>書き込みフィールド制限</td><td>事業所が書き込めるフィールドは status・supportFlag・commentのbodyのみ</td></tr>
+        <tr><td>5</td><td>管理者は全組織横断アクセス可</td><td>role=admin は全コレクション・全ドキュメントへの読み書きを許可</td></tr>
+        <tr><td>6</td><td>認証必須</td><td>未認証ユーザーはすべての操作を拒否</td></tr>
+      </tbody>
+    </table>
+
+    <h3>② コレクション別アクセスルール一覧</h3>
+    <table class="rules-table">
+      <thead><tr><th>コレクション</th><th>管理者（admin）</th><th>事業所（org）</th><th>未認証</th></tr></thead>
+      <tbody>
+        <tr><td><code>organizations</code></td><td>read / write</td><td>自組織のみ read</td><td>拒否</td></tr>
+        <tr><td><code>users</code></td><td>read / write</td><td>自身のuidのみ read</td><td>拒否</td></tr>
+        <tr><td><code>projectTemplates</code>（+サブ）</td><td>read / write</td><td>read のみ</td><td>拒否</td></tr>
+        <tr><td><code>organizationProjects</code></td><td>read / write</td><td>自組織のみ read</td><td>拒否</td></tr>
+        <tr><td><code>organizationTaskStatuses</code></td><td>read / write</td><td>自組織のみ read / 部分write※</td><td>拒否</td></tr>
+        <tr><td><code>comments</code></td><td>read / write</td><td>自組織のみ read / create / 自身のdelete</td><td>拒否</td></tr>
+        <tr><td><code>notificationLogs</code></td><td>read / write</td><td>拒否</td><td>拒否</td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:12px;color:#718096;margin-top:-12px;margin-bottom:16px;">
+      ※ 事業所が organizationTaskStatuses に書き込めるフィールドは <code>status</code>・<code>supportFlag</code>・<code>updatedAt</code>・<code>updatedBy</code>・<code>updatedByRole</code> のみ。<code>dueDate</code>・<code>reminderSent</code> は書き込み不可。
+    </p>
+
+    <h3>③ Security Rules 実装例（骨格）</h3>
+    <div class="rules-box">
+      <div><span class="rc1">// Firestore Security Rules - 骨格コード（実装時に詳細化すること）</span></div>
+      <div><span class="rk">rules_version</span> = <span class="rs">'2'</span>;</div>
+      <div><span class="rk">service</span> cloud.firestore {</div>
+      <div class="i1"><span class="rk">match</span> /databases/{database}/documents {</div>
+      <br>
+      <div class="i2"><span class="rc1">// ─── ヘルパー関数 ───</span></div>
+      <div class="i2"><span class="rf2">function</span> <span class="rv">isSignedIn</span>() {</div>
+      <div class="i3"><span class="rk">return</span> request.auth != <span class="rk">null</span>;</div>
+      <div class="i2">}</div>
+      <div class="i2"><span class="rf2">function</span> <span class="rv">isAdmin</span>() {</div>
+      <div class="i3"><span class="rk">return</span> <span class="rv">isSignedIn</span>() &amp;&amp; request.auth.token.role == <span class="rs">'admin'</span>;</div>
+      <div class="i2">}</div>
+      <div class="i2"><span class="rf2">function</span> <span class="rv">isOrgUser</span>() {</div>
+      <div class="i3"><span class="rk">return</span> <span class="rv">isSignedIn</span>() &amp;&amp; request.auth.token.role == <span class="rs">'org'</span>;</div>
+      <div class="i2">}</div>
+      <div class="i2"><span class="rf2">function</span> <span class="rv">belongsToOrg</span>(orgId) {</div>
+      <div class="i3"><span class="rk">return</span> <span class="rv">isOrgUser</span>() &amp;&amp; request.auth.token.organizationId == orgId;</div>
+      <div class="i2">}</div>
+      <br>
+      <div class="i2"><span class="rc1">// ─── organizations ───</span></div>
+      <div class="i2"><span class="rk">match</span> /organizations/{orgId} {</div>
+      <div class="i3"><span class="rk">allow</span> read:  <span class="rk">if</span> <span class="rv">isAdmin</span>() || <span class="rv">belongsToOrg</span>(orgId);</div>
+      <div class="i3"><span class="rk">allow</span> write: <span class="rk">if</span> <span class="rv">isAdmin</span>();</div>
+      <div class="i2">}</div>
+      <br>
+      <div class="i2"><span class="rc1">// ─── users ───</span></div>
+      <div class="i2"><span class="rk">match</span> /users/{uid} {</div>
+      <div class="i3"><span class="rk">allow</span> read:  <span class="rk">if</span> <span class="rv">isAdmin</span>() || request.auth.uid == uid;</div>
+      <div class="i3"><span class="rk">allow</span> write: <span class="rk">if</span> <span class="rv">isAdmin</span>();</div>
+      <div class="i2">}</div>
+      <br>
+      <div class="i2"><span class="rc1">// ─── projectTemplates（＋サブコレクション） ───</span></div>
+      <div class="i2"><span class="rk">match</span> /projectTemplates/{tId}/{document=**} {</div>
+      <div class="i3"><span class="rk">allow</span> read:  <span class="rk">if</span> <span class="rv">isSignedIn</span>();</div>
+      <div class="i3"><span class="rk">allow</span> write: <span class="rk">if</span> <span class="rv">isAdmin</span>();</div>
+      <div class="i2">}</div>
+      <br>
+      <div class="i2"><span class="rc1">// ─── organizationProjects ───</span></div>
+      <div class="i2"><span class="rk">match</span> /organizationProjects/{opId} {</div>
+      <div class="i3"><span class="rk">allow</span> read:  <span class="rk">if</span> <span class="rv">isAdmin</span>() || <span class="rv">belongsToOrg</span>(resource.data.organizationId);</div>
+      <div class="i3"><span class="rk">allow</span> write: <span class="rk">if</span> <span class="rv">isAdmin</span>();</div>
+      <br>
+      <div class="i3"><span class="rc1">// ─── taskStatuses（事業所は限定フィールドのみ書き込み可）───</span></div>
+      <div class="i3"><span class="rk">match</span> /taskStatuses/{statusId} {</div>
+      <div class="i4"><span class="rk">allow</span> read: <span class="rk">if</span> <span class="rv">isAdmin</span>() || <span class="rv">belongsToOrg</span>(get(/databases/$(database)/documents/organizationProjects/$(opId)).data.organizationId);</div>
+      <div class="i4"><span class="rk">allow</span> write: <span class="rk">if</span> <span class="rv">isAdmin</span>();</div>
+      <div class="i4"><span class="rc1">// 事業所は status・supportFlag・updatedAt・updatedBy・updatedByRole のみ更新可</span></div>
+      <div class="i4"><span class="rk">allow</span> update: <span class="rk">if</span> <span class="rv">isOrgUser</span>()</div>
+      <div class="i4" style="padding-left:90px;">&amp;&amp; request.resource.data.diff(resource.data).affectedKeys()</div>
+      <div class="i4" style="padding-left:108px;">.<span class="rv">hasOnly</span>([<span class="rs">'status'</span>, <span class="rs">'supportFlag'</span>, <span class="rs">'updatedAt'</span>, <span class="rs">'updatedBy'</span>, <span class="rs">'updatedByRole'</span>]);</div>
+      <br>
+      <div class="i4"><span class="rc1">// ─── comments ───</span></div>
+      <div class="i4"><span class="rk">match</span> /comments/{commentId} {</div>
+      <div class="i4" style="padding-left:90px;"><span class="rk">allow</span> read:   <span class="rk">if</span> <span class="rv">isAdmin</span>() || <span class="rv">isOrgUser</span>();</div>
+      <div class="i4" style="padding-left:90px;"><span class="rk">allow</span> create: <span class="rk">if</span> <span class="rv">isSignedIn</span>() &amp;&amp; request.resource.data.authorUid == request.auth.uid;</div>
+      <div class="i4" style="padding-left:90px;"><span class="rk">allow</span> update: <span class="rk">if</span> <span class="rv">isAdmin</span>();</div>
+      <div class="i4" style="padding-left:90px;"><span class="rk">allow</span> delete: <span class="rk">if</span> <span class="rv">isAdmin</span>() || resource.data.authorUid == request.auth.uid;</div>
+      <div class="i4">}</div>
+      <div class="i3">}</div>
+      <div class="i2">}</div>
+      <br>
+      <div class="i2"><span class="rc1">// ─── notificationLogs（管理者・Cloud Functionsのみ） ───</span></div>
+      <div class="i2"><span class="rk">match</span> /notificationLogs/{logId} {</div>
+      <div class="i3"><span class="rk">allow</span> read, write: <span class="rk">if</span> <span class="rv">isAdmin</span>();</div>
+      <div class="i2">}</div>
+      <br>
+      <div class="i1">}</div>
+      <div>}</div>
+    </div>
+
+    <div class="warn-box">
+      ⚠️ <strong>注意事項</strong>：上記は骨格コードです。実装時には以下を追加で検討してください：<br>
+      ① comments の read スコープをコメントが属する組織プロジェクトに限定する<br>
+      ② organizationId の検証を get() ではなくデータに直接埋め込む形（denormalization）に最適化する<br>
+      ③ Custom Claims の設定は Firebase Admin SDK（サーバーサイド）または Cloud Functions から行う
+    </div>
+  </div>
+
+  <!-- ===== S8: 画面遷移図 ===== -->
+  <div class="section" id="s8">
+    <div class="section-header">
+      <div class="section-num">8</div>
+      <h2>画面遷移図</h2>
+    </div>
+    <h3>① ログイン〜画面分岐</h3>
+    <div class="flow-wrap">
+      <div class="flow-row" style="align-items:center; gap:0;">
+        <div class="fc"><div class="fn s">アクセス</div></div>
+        <div class="fa-h">→</div>
+        <div class="fc"><div class="fn" style="min-width:150px;">URL判定<br><small style="font-size:10px;">/admin or /org/:slug</small></div></div>
+        <div class="fa-h">→</div>
+        <div class="fc" style="gap:40px;">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+            <div class="fn a">管理者ログイン画面</div>
+            <div class="fa-v">↓</div>
+            <div class="fn a">管理者ダッシュボード</div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:8px;">
+            <div class="fn o">事業所ログイン画面</div>
+            <div class="fa-v">↓</div>
+            <div class="fn o">事業所ダッシュボード</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <h3>② 管理者 画面遷移（9画面）</h3>
+    <table>
+      <thead><tr><th>画面ID</th><th>画面名</th><th>主な機能</th><th>遷移先</th></tr></thead>
+      <tbody>
+        <tr><td><span class="b-key">A-01</span></td><td>管理者ログイン</td><td>メールアドレス＋PW入力</td><td>A-02</td></tr>
+        <tr><td><span class="b-key">A-02</span></td><td>管理者ダッシュボード</td><td>全組織進捗・期限超過タスク一覧・支援依頼・未返信コメント・フェーズ別滞留</td><td>A-03 / A-05 / A-07</td></tr>
+        <tr><td><span class="b-key">A-03</span></td><td>組織一覧</td><td>全事業所リスト・進捗率・新規登録ボタン</td><td>A-04 / A-08</td></tr>
+        <tr><td><span class="b-key">A-04</span></td><td>組織詳細</td><td>事業所情報・担当プロジェクト一覧・PW変更</td><td>A-05</td></tr>
+        <tr><td><span class="b-key">A-05</span></td><td>プロジェクト詳細</td><td>フェーズ一覧・進捗率・フェーズ別タスク状況</td><td>A-06</td></tr>
+        <tr><td><span class="b-key">A-06</span></td><td>タスク詳細</td><td>ステータス変更・期日設定・overdueDays表示・支援フラグ・コメント・外部URL添付</td><td>A-05</td></tr>
+        <tr><td><span class="b-key">A-07</span></td><td>テンプレート管理</td><td>プロジェクト／フェーズ／タスクテンプレートのCRUD・外部URL設定</td><td>A-02</td></tr>
+        <tr><td><span class="b-key">A-08</span></td><td>組織登録</td><td>新規事業所登録・loginSlug自動生成・初期PW設定</td><td>A-03</td></tr>
+        <tr><td><span class="b-key">A-09</span></td><td>パスワード変更（管理者）</td><td>現在PW → 新PW → 確認PW</td><td>A-02</td></tr>
+      </tbody>
+    </table>
+    <h3>③ 事業所 画面遷移（5画面）</h3>
+    <table>
+      <thead><tr><th>画面ID</th><th>画面名</th><th>主な機能</th><th>遷移先</th></tr></thead>
+      <tbody>
+        <tr><td><span class="b-key">O-01</span></td><td>事業所ログイン</td><td>固有URL経由・メールアドレス＋PW入力</td><td>O-02</td></tr>
+        <tr><td><span class="b-key">O-02</span></td><td>事業所ダッシュボード</td><td>自組織進捗サマリー・期限超過タスクアラート・通知・次にやること表示</td><td>O-03</td></tr>
+        <tr><td><span class="b-key">O-03</span></td><td>プロジェクト一覧</td><td>担当プロジェクト一覧・各フェーズ状況</td><td>O-04</td></tr>
+        <tr><td><span class="b-key">O-04</span></td><td>プロジェクト詳細</td><td>フェーズ別タスク一覧・overdueDays表示・進捗確認</td><td>O-05</td></tr>
+        <tr><td><span class="b-key">O-05</span></td><td>タスク詳細</td><td>ステータス更新・期日表示・overdueDays表示・支援依頼・コメント・外部URL閲覧</td><td>O-04</td></tr>
+      </tbody>
+    </table>
+    <h3>④ 画面数サマリー（合計 14画面）</h3>
+    <table>
+      <thead><tr><th>対象</th><th>MVP画面数</th><th>将来追加予定</th></tr></thead>
+      <tbody>
+        <tr><td><span class="b-admin">管理者</span></td><td>9画面（A-01〜A-09）</td><td>分析ダッシュボード・法人管理・通知ログ画面など</td></tr>
+        <tr><td><span class="b-org">事業所</span></td><td>5画面（O-01〜O-05）</td><td>通知設定・複数担当者対応など</td></tr>
+        <tr><td><strong>合計</strong></td><td><strong>14画面</strong></td><td></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ===== S9: Firebase構成 ===== -->
+  <div class="section" id="s9">
+    <div class="section-header">
+      <div class="section-num">9</div>
+      <h2>Firebase 構成メモ</h2>
+    </div>
+    <div class="fb-grid">
+      <div class="fb-card"><h4>🔐 Firebase Authentication</h4><ul><li>Email/Password 認証を使用</li><li>Custom Claims でロール（admin/org）・organizationId を付与</li><li>パスワードはFirebase側で暗号化保存</li></ul></div>
+      <div class="fb-card"><h4>🗄 Cloud Firestore</h4><ul><li>Security Rules でロール別アクセス制御</li><li>dueDate は timestamp 型で保存</li><li>notificationLogs は将来まで空コレクション</li><li>attachmentUrls は array型（外部URLのみ）</li></ul></div>
+      <div class="fb-card"><h4>📦 Firebase Hosting</h4><ul><li>静的HTML/CSS/JSのホスティング</li><li>独自ドメイン・HTTPS自動対応</li><li>Firebase Storage は MVP では不使用</li></ul></div>
+      <div class="fb-card"><h4>🔮 将来拡張（Blazeプラン）</h4><ul><li>Cloud Functions → 定期実行・メール通知</li><li>Firebase Storage → 添付ファイル実データ管理</li><li>MVP規模は月数百円以内想定</li></ul></div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <p>オンボーディング基盤 構造設計書 v1.2【確定版】 ｜ 2026-02-23 ｜ 最中屋 × Genspark AI Developer</p>
+  <p style="margin-top:6px; color:#68d391; font-weight:600;">✅ 設計確定 → 次のステップ：UIワイヤーフレーム設計（14画面）</p>
+</footer>
+
+</body>
+</html>

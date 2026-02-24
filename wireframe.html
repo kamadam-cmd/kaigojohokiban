@@ -3,55 +3,51 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>ワイヤーフレーム v1.4 – 導入サポートポータル</title>
+<title>ワイヤーフレーム v1.5 – 導入サポートポータル</title>
 <style>
 /* ============================================================
-   DESIGN TOKENS  (products_color.pdf 準拠)
-   ============================================================
-   100%: #221714 / #B4CC50 / #DDC32C / #EC6C3C / #4BB7BC / #EDE03E
-    60%: #EBDB80 / #D2E096 / #8CD1D4 / #F29978 / #f4ec8b
-    30%: #F5EDBF / #F8C7B5 / #C9E9EB / #E8F0CA / #faf6c5
+   DESIGN TOKENS  v1.5 — 色数削減・余白拡大
+   ブランドカラー: teal (#4BB7BC) をメインアクセントに統一
+   警告色は最小限（赤=超過のみ・黄は削除）
    ============================================================ */
 :root{
   --col-ink:      #221714;
   --col-lime:     #B4CC50;
-  --col-yellow:   #DDC32C;
-  --col-orange:   #EC6C3C;
   --col-teal:     #4BB7BC;
-  --col-bright-y: #EDE03E;
-  --col-lime60:   #D2E096;
-  --col-yellow60: #EBDB80;
-  --col-orange60: #F29978;
   --col-teal60:   #8CD1D4;
-  --col-y60:      #f4ec8b;
-  --col-lime30:   #E8F0CA;
-  --col-yellow30: #F5EDBF;
-  --col-orange30: #F8C7B5;
   --col-teal30:   #C9E9EB;
-  --col-y30:      #faf6c5;
+  --col-teal10:   #EEF8F9;
+  --col-lime60:   #D2E096;
+  --col-lime30:   #E8F0CA;
 
-  --bg:        #FAF9F6;
+  --bg:        #F7F6F3;
   --surface:   #FFFFFF;
-  --border:    #EAE8E1;
+  --border:    #E8E5DE;
   --text-main: #3D3530;
   --text-sub:  #7A746E;
   --text-hint: #B0AAA4;
 
-  --danger:    #EC6C3C;
-  --danger-bg: #F8C7B5;
-  --warn:      #DDC32C;
-  --warn-bg:   #F5EDBF;
-  --ok:        #B4CC50;
-  --ok-bg:     #E8F0CA;
-  --info:      #4BB7BC;
-  --info-bg:   #C9E9EB;
+  /* 警告色：超過(赤)のみ強調 / 直前は控えめオレンジ */
+  --danger:    #D94F2A;
+  --danger-bg: #FDE9E1;
+  --warn:      #C97B30;
+  --warn-bg:   #FBF0E0;
+  --ok:        #5D9A36;
+  --ok-bg:     #EAF4E0;
 
   --r:    12px;
   --r-s:   8px;
-  --r-l:  16px;
-  --r-xl: 20px;
-  --shadow:    0 2px 12px rgba(34,23,20,.07);
-  --shadow-md: 0 4px 20px rgba(34,23,20,.10);
+  --r-l:  18px;
+  --r-xl: 24px;
+  --shadow:    0 1px 8px rgba(34,23,20,.06);
+  --shadow-md: 0 3px 16px rgba(34,23,20,.09);
+
+  /* 余白トークン */
+  --sp-xs: 8px;
+  --sp-s:  12px;
+  --sp-m:  20px;
+  --sp-l:  28px;
+  --sp-xl: 36px;
 }
 
 *,*::before,*::after{ box-sizing:border-box; margin:0; padding:0; }
@@ -61,7 +57,7 @@ body{
 }
 code{
   font-family:monospace; font-size:12px;
-  background:#f0ede8; padding:1px 5px; border-radius:4px; color:var(--col-orange);
+  background:#f0ede8; padding:1px 5px; border-radius:4px; color:var(--text-sub);
 }
 
 /* ======================================================
@@ -69,24 +65,25 @@ code{
    ====================================================== */
 .page-tabs{
   position:sticky; top:0; z-index:100;
-  background:var(--col-ink); display:flex; gap:0; flex-wrap:wrap;
-  border-bottom:3px solid var(--col-lime);
+  background:#2A2220; display:flex; gap:0; flex-wrap:wrap;
+  border-bottom:2px solid var(--col-teal);
 }
 .tab-btn{
-  padding:14px 22px; color:#c8c0bb; font-size:13px; font-weight:600;
+  padding:12px 18px; color:#9B9490; font-size:12px; font-weight:600;
   border:none; background:none; cursor:pointer; white-space:nowrap;
-  border-bottom:3px solid transparent; margin-bottom:-3px; transition:all .2s;
+  border-bottom:2px solid transparent; margin-bottom:-2px; transition:all .2s;
 }
 .tab-btn:hover{ color:#fff; }
-.tab-btn.active{ color:#fff; border-bottom-color:var(--col-lime); }
+.tab-btn.active{ color:#fff; border-bottom-color:var(--col-teal); }
 .tab-badge{
-  display:inline-block; font-size:10px; font-weight:700;
-  padding:1px 7px; border-radius:20px; margin-left:6px; vertical-align:middle;
+  display:inline-block; font-size:10px; font-weight:600;
+  padding:1px 6px; border-radius:4px; margin-left:5px; vertical-align:middle;
+  background:rgba(255,255,255,.12); color:#ccc;
 }
-.tb-admin{ background:var(--col-teal60); color:var(--col-ink); }
-.tb-org  { background:var(--col-lime60); color:var(--col-ink); }
-.tb-task { background:var(--col-yellow60); color:var(--col-ink); }
-.tb-ver  { background:#555; color:#fff; font-size:9px; }
+.tb-admin{ background:rgba(75,183,188,.25); color:#8CD1D4; }
+.tb-org  { background:rgba(180,204,80,.20); color:#B4CC50; }
+.tb-task { background:rgba(255,255,255,.10); color:#ccc; }
+.tb-ver  { background:rgba(255,255,255,.08); color:#888; font-size:9px; }
 
 .screen{ display:none; }
 .screen.active{ display:block; }
@@ -108,8 +105,8 @@ code{
 .sh-header{
   grid-column:1/-1;
   background:var(--surface); border-bottom:1px solid var(--border);
-  display:flex; align-items:center; padding:0 24px; gap:16px;
-  box-shadow:var(--shadow); position:sticky; top:51px; z-index:80;
+  display:flex; align-items:center; padding:0 28px; gap:16px;
+  box-shadow:var(--shadow); position:sticky; top:46px; z-index:80;
 }
 .sh-logo-area{
   display:flex; align-items:center; gap:10px;
@@ -117,11 +114,10 @@ code{
 }
 .sh-logo-img{
   width:36px; height:36px; border-radius:8px;
-  background:var(--col-lime); display:flex; align-items:center;
+  background:var(--col-teal); display:flex; align-items:center;
   justify-content:center; font-size:18px; flex-shrink:0;
-  box-shadow:0 2px 6px rgba(180,204,80,.35);
 }
-.sh-logo-img.teal-bg{ background:var(--col-teal); box-shadow:0 2px 6px rgba(75,183,188,.35); }
+.sh-logo-img.teal-bg{ background:var(--col-teal); }
 .sh-portal-name{ font-size:15px; font-weight:700; color:var(--text-main); }
 .sh-portal-name span{ display:block; font-size:10px; font-weight:400; color:var(--text-sub); margin-top:1px; }
 .sh-spacer{ flex:1; }
@@ -131,46 +127,46 @@ code{
   display:flex; align-items:center; justify-content:center; font-size:18px; cursor:pointer;
 }
 .sh-notif .n-badge{
-  position:absolute; top:4px; right:4px; width:16px; height:16px;
+  position:absolute; top:4px; right:4px; width:14px; height:14px;
   border-radius:50%; background:var(--danger); color:#fff;
-  font-size:9px; font-weight:700; display:flex; align-items:center; justify-content:center;
+  font-size:8px; font-weight:700; display:flex; align-items:center; justify-content:center;
 }
 .sh-avatar{
   width:40px; height:40px; border-radius:50%; background:var(--col-teal);
   color:#fff; font-size:13px; font-weight:700;
   display:flex; align-items:center; justify-content:center; cursor:pointer;
 }
-.sh-avatar.lime{ background:var(--col-lime); color:var(--col-ink); }
+.sh-avatar.lime{ background:var(--col-teal); color:var(--col-ink); }
 .sh-greeting{ font-size:13px; color:var(--text-sub); }
 .sh-greeting strong{ color:var(--text-main); }
 
 /* ---- SIDENAV ---- */
 .sidenav{
-  background:var(--col-ink); padding:24px 0; overflow-y:auto;
-  position:sticky; top:calc(51px + 64px); height:calc(100vh - 51px - 64px);
+  background:#2A2220; padding:24px 0; overflow-y:auto;
+  position:sticky; top:calc(46px + 64px); height:calc(100vh - 46px - 64px);
 }
-.sidenav.org-nav{ background:#3D3530; }
+.sidenav.org-nav{ background:#2E2A28; }
 .nav-sec-lbl{
-  font-size:10px; font-weight:700; letter-spacing:1.5px;
-  color:#7A746E; padding:16px 20px 6px; text-transform:uppercase;
+  font-size:10px; font-weight:600; letter-spacing:1.2px;
+  color:#6A6460; padding:20px 20px 6px; text-transform:uppercase;
 }
 .nav-item{
   display:flex; align-items:center; gap:10px;
-  padding:10px 20px; color:#C8C0BB; font-size:13px; font-weight:500;
+  padding:11px 20px; color:#A8A09A; font-size:13px; font-weight:500;
   cursor:pointer; border-left:3px solid transparent; transition:all .15s;
 }
-.nav-item:hover{ background:rgba(255,255,255,.05); color:#fff; }
-.nav-item.active{ background:rgba(180,204,80,.12); color:var(--col-lime); border-left-color:var(--col-lime); }
-.ni-icon{ font-size:16px; flex-shrink:0; }
+.nav-item:hover{ background:rgba(255,255,255,.04); color:#E0D8D4; }
+.nav-item.active{ background:rgba(75,183,188,.10); color:var(--col-teal60); border-left-color:var(--col-teal); }
+.ni-icon{ font-size:15px; flex-shrink:0; opacity:.75; }
 .ni-badge{
-  margin-left:auto; background:var(--danger); color:#fff;
-  font-size:10px; font-weight:700; padding:1px 7px; border-radius:20px;
+  margin-left:auto; background:rgba(255,255,255,.15); color:#ccc;
+  font-size:10px; font-weight:600; padding:1px 7px; border-radius:20px;
 }
 
 /* ---- MAIN ---- */
-.sh-main{ padding:28px 32px; overflow-y:auto; background:var(--bg); }
-.page-title{ font-size:20px; font-weight:700; color:var(--text-main); margin-bottom:4px; }
-.page-subtitle{ font-size:13px; color:var(--text-sub); margin-bottom:24px; }
+.sh-main{ padding:32px 36px; overflow-y:auto; background:var(--bg); }
+.page-title{ font-size:19px; font-weight:700; color:var(--text-main); margin-bottom:4px; }
+.page-subtitle{ font-size:12px; color:var(--text-hint); margin-bottom:28px; }
 
 /* ======================================================
    COMPONENTS
@@ -179,97 +175,98 @@ code{
 /* --- Buttons --- */
 .btn{
   display:inline-flex; align-items:center; gap:6px;
-  padding:8px 18px; border-radius:var(--r-s);
+  padding:9px 18px; border-radius:var(--r-s);
   font-size:13px; font-weight:600; border:none; cursor:pointer;
   transition:all .15s; text-decoration:none; white-space:nowrap;
 }
 .btn-primary{ background:var(--col-teal); color:#fff; }
 .btn-primary:hover{ background:#3aa3a8; }
-.btn-outline{ background:transparent; color:var(--text-main); border:1.5px solid var(--border); }
-.btn-outline:hover{ background:var(--bg); }
+.btn-outline{ background:transparent; color:var(--text-sub); border:1.5px solid var(--border); }
+.btn-outline:hover{ background:var(--bg); color:var(--text-main); }
 .btn-danger { background:var(--danger); color:#fff; }
-.btn-lime   { background:var(--col-lime); color:var(--col-ink); font-weight:700; }
-.btn-lime:hover{ background:#9eb840; }
-.btn-sm { padding:6px 14px; font-size:12px; }
-.btn-lg { padding:13px 28px; font-size:15px; border-radius:var(--r); }
+.btn-lime   { background:var(--col-teal); color:#fff; font-weight:600; }
+.btn-lime:hover{ background:#3aa3a8; }
+.btn-sm { padding:6px 13px; font-size:12px; }
+.btn-lg { padding:13px 26px; font-size:15px; border-radius:var(--r); }
 .btn-xl { padding:16px 32px; font-size:16px; font-weight:700; border-radius:var(--r-l); }
 
 /* --- KPI Cards --- */
-.kpi-row{ display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:28px; }
+.kpi-row{ display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:28px; }
 .kpi-card{
   background:var(--surface); border:1px solid var(--border);
   border-radius:var(--r); padding:18px 20px;
   box-shadow:var(--shadow); display:flex; flex-direction:column; gap:6px;
-  border-left:4px solid transparent;
+  border-left:3px solid transparent;
 }
 .kpi-card.kpi-danger{ border-left-color:var(--danger); }
 .kpi-card.kpi-warn  { border-left-color:var(--warn); }
 .kpi-card.kpi-ok    { border-left-color:var(--ok); }
-.kpi-card.kpi-info  { border-left-color:var(--info); }
-.kpi-label{ font-size:11px; font-weight:700; color:var(--text-sub); }
-.kpi-value{ font-size:28px; font-weight:700; color:var(--text-main); line-height:1.1; }
+.kpi-card.kpi-info  { border-left-color:var(--col-teal); }
+.kpi-label{ font-size:11px; font-weight:600; color:var(--text-sub); letter-spacing:.3px; }
+.kpi-value{ font-size:26px; font-weight:700; color:var(--text-main); line-height:1.1; }
 .kpi-sub  { font-size:11px; color:var(--text-hint); }
 
 /* --- Section Header --- */
-.sec-hd{ display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+.sec-hd{ display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
 .sec-title{
-  font-size:15px; font-weight:700; color:var(--text-main);
+  font-size:14px; font-weight:700; color:var(--text-main);
   display:flex; align-items:center; gap:8px;
 }
 .sec-title::before{
-  content:''; display:inline-block; width:4px; height:16px; border-radius:2px;
+  content:''; display:inline-block; width:3px; height:15px; border-radius:2px;
+  background:var(--col-teal);
 }
 .t-danger::before{ background:var(--danger); }
-.t-teal  ::before{ background:var(--info); }
-.t-lime  ::before{ background:var(--ok); }
-.t-yellow::before{ background:var(--warn); }
+.t-teal  ::before{ background:var(--col-teal); }
+.t-lime  ::before{ background:var(--col-teal); }
+.t-yellow::before{ background:var(--col-teal); }
 
 /* --- Tables --- */
-.tbl-wrap{ overflow-x:auto; border-radius:var(--r); box-shadow:var(--shadow); }
+.tbl-wrap{ overflow-x:auto; border-radius:var(--r); box-shadow:var(--shadow); border:1px solid var(--border); }
 .data-table{ width:100%; border-collapse:collapse; background:var(--surface); font-size:13px; }
 .data-table th{
-  background:#F5F3EE; color:var(--text-sub); font-weight:700; font-size:11px;
-  padding:10px 14px; text-align:left; border-bottom:1px solid var(--border); white-space:nowrap;
+  background:#F4F2EE; color:var(--text-sub); font-weight:600; font-size:11px;
+  padding:11px 16px; text-align:left; border-bottom:1px solid var(--border); white-space:nowrap; letter-spacing:.3px;
 }
-.data-table td{ padding:12px 14px; border-bottom:1px solid var(--border); vertical-align:middle; }
+.data-table td{ padding:14px 16px; border-bottom:1px solid var(--border); vertical-align:middle; }
 .data-table tr:last-child td{ border-bottom:none; }
-.data-table tr:hover td{ background:#FAFAF6; }
+.data-table tr:hover td{ background:#FAFAF8; }
 .tr-overdue td:first-child{ border-left:3px solid var(--danger); }
 .tr-warn    td:first-child{ border-left:3px solid var(--warn); }
 
 /* --- Status --- */
 .st{
-  display:inline-flex; align-items:center; gap:4px;
-  padding:3px 10px; border-radius:20px; font-size:11px; font-weight:700; white-space:nowrap;
+  display:inline-flex; align-items:center; gap:5px;
+  padding:3px 10px; border-radius:20px; font-size:11px; font-weight:600; white-space:nowrap;
 }
-.st::before{ content:''; width:6px; height:6px; border-radius:50%; flex-shrink:0; }
+.st::before{ content:''; width:5px; height:5px; border-radius:50%; flex-shrink:0; }
 .st-none   { background:#F0EDE8; color:var(--text-sub); }
 .st-none::before{ background:var(--text-hint); }
-.st-doing  { background:var(--col-teal30); color:#2A7A7E; }
+.st-doing  { background:var(--col-teal30); color:var(--col-teal); }
 .st-doing::before{ background:var(--col-teal); }
-.st-done   { background:var(--col-lime30); color:#5A7A20; }
-.st-done::before{ background:var(--col-lime); }
-.st-support{ background:var(--col-orange30); color:#c04a20; }
+.st-done   { background:var(--ok-bg); color:var(--ok); }
+.st-done::before{ background:var(--ok); }
+.st-support{ background:var(--danger-bg); color:var(--danger); }
 .st-support::before{ background:var(--danger); }
-.st-overdue{ background:var(--danger-bg); color:#a83010; }
+.st-overdue{ background:var(--danger-bg); color:var(--danger); }
 .st-overdue::before{ background:var(--danger); }
-.st-warn   { background:var(--warn-bg); color:#9A7000; }
+.st-warn   { background:var(--warn-bg); color:var(--warn); }
 .st-warn::before{ background:var(--warn); }
 
 /* --- Progress Bar --- */
 .prog-wrap{ display:flex; align-items:center; gap:10px; }
 .prog-bar{ flex:1; height:8px; background:#EAE8E1; border-radius:20px; overflow:hidden; min-width:60px; }
 .prog-fill{ height:100%; border-radius:20px; background:var(--col-teal); }
-.prog-fill.lime  { background:var(--col-lime); }
-.prog-fill.orange{ background:var(--col-orange); }
+.prog-fill.lime  { background:var(--col-teal); }
+.prog-fill.orange{ background:var(--danger); }
 .prog-label{ font-size:12px; font-weight:700; color:var(--text-sub); flex-shrink:0; }
 
 /* --- Card --- */
 .card{
   background:var(--surface); border:1px solid var(--border);
-  border-radius:var(--r); padding:20px 22px; box-shadow:var(--shadow); margin-bottom:20px;
+  border-radius:var(--r); padding:22px 24px; box-shadow:var(--shadow); margin-bottom:20px;
 }
-.card-title{ font-size:14px; font-weight:700; margin-bottom:14px; color:var(--text-main); }
+.card-title{ font-size:13px; font-weight:700; margin-bottom:16px; color:var(--text-main); }
 
 /* --- Layout helpers --- */
 .col-7-5{ display:grid; grid-template-columns:3fr 2fr; gap:20px; }
@@ -278,14 +275,14 @@ code{
 /* --- Org Card --- */
 .org-card{
   background:var(--surface); border:1px solid var(--border); border-radius:var(--r);
-  padding:16px 18px; display:flex; align-items:center; gap:16px;
-  box-shadow:var(--shadow); margin-bottom:12px; cursor:pointer; transition:box-shadow .15s;
+  padding:16px 20px; display:flex; align-items:center; gap:16px;
+  box-shadow:var(--shadow); margin-bottom:10px; cursor:pointer; transition:box-shadow .15s;
 }
 .org-card:hover{ box-shadow:var(--shadow-md); }
 .org-icon{
-  width:44px; height:44px; border-radius:10px; background:var(--col-teal30);
+  width:40px; height:40px; border-radius:8px; background:var(--col-teal10);
   color:var(--col-teal); display:flex; align-items:center; justify-content:center;
-  font-size:20px; flex-shrink:0;
+  font-size:18px; flex-shrink:0;
 }
 .org-info{ flex:1; min-width:0; }
 .org-name{ font-size:14px; font-weight:700; color:var(--text-main); }
@@ -295,55 +292,52 @@ code{
 .org-arrow{ color:var(--text-hint); font-size:18px; }
 
 /* --- Stagnation Map --- */
-.stag-map{ display:grid; grid-template-columns:repeat(5,1fr); gap:10px; }
-.stag-cell{ border-radius:var(--r-s); padding:14px 10px; text-align:center; border:1px solid transparent; }
-.stag-cell .sc-count{ font-size:24px; font-weight:700; }
-.stag-cell .sc-label{ font-size:11px; font-weight:600; color:var(--text-sub); margin-top:2px; }
-.stag-cell .sc-bar{ height:5px; border-radius:3px; margin-top:8px; }
-.sc-hot{ background:var(--danger-bg); border-color:var(--danger); }
+.stag-map{ display:grid; grid-template-columns:repeat(5,1fr); gap:8px; }
+.stag-cell{ border-radius:var(--r-s); padding:14px 10px; text-align:center;
+  border:1px solid var(--border); background:var(--surface); }
+.stag-cell .sc-count{ font-size:22px; font-weight:700; color:var(--text-main); }
+.stag-cell .sc-label{ font-size:11px; color:var(--text-sub); margin-top:3px; line-height:1.4; }
+.stag-cell .sc-bar{ height:4px; border-radius:3px; margin-top:8px; background:var(--border); }
 .sc-hot .sc-count{ color:var(--danger); }
-.sc-hot .sc-bar{ background:var(--danger); }
-.sc-mid{ background:var(--warn-bg); border-color:var(--warn); }
-.sc-mid .sc-count{ color:#9A7000; }
-.sc-mid .sc-bar{ background:var(--warn); }
-.sc-cool{ background:var(--ok-bg); border-color:var(--ok); }
-.sc-cool .sc-count{ color:#5A7A20; }
-.sc-cool .sc-bar{ background:var(--ok); }
-.sc-done{ background:var(--info-bg); border-color:var(--info); }
-.sc-done .sc-count{ color:#267A7E; }
-.sc-done .sc-bar{ background:var(--info); }
+.sc-hot .sc-bar{ background:var(--danger); width:100%; }
+.sc-mid .sc-count{ color:var(--warn); }
+.sc-mid .sc-bar{ background:var(--warn); width:67%; }
+.sc-cool .sc-bar{ background:var(--col-teal60); width:42%; }
+.sc-done .sc-count{ color:var(--col-teal); }
+.sc-done .sc-bar{ background:var(--col-teal); width:100%; }
 
 /* --- Tags --- */
 .tag{
-  display:inline-block; padding:2px 9px; border-radius:20px; font-size:11px; font-weight:700;
+  display:inline-block; padding:2px 9px; border-radius:20px; font-size:11px; font-weight:600;
 }
-.tag-teal  { background:var(--col-teal30); color:#267A7E; }
-.tag-lime  { background:var(--col-lime30); color:#5A7A20; }
-.tag-orange{ background:var(--col-orange30); color:#c04a20; }
-.tag-yellow{ background:var(--col-yellow30); color:#9A7000; }
+/* 全タグをtealトーンに統一 ― フェーズ区別は文字だけ行う */
+.tag-teal  { background:var(--col-teal30); color:var(--col-teal); }
+.tag-lime  { background:#E8F0CA; color:#4F7020; }
+.tag-orange{ background:#FDE9E1; color:var(--danger); }
+.tag-yellow{ background:#F4EFDF; color:#806030; }
 
 /* --- Spec Notes --- */
 .spec-note{
-  background:var(--col-y30); border:1px dashed var(--col-bright-y);
+  background:#F6F5F0; border:1px solid var(--border);
   border-radius:var(--r-s); padding:10px 14px;
-  font-size:12px; color:#7A6820; margin-top:10px;
+  font-size:11.5px; color:var(--text-sub); margin-top:10px; line-height:1.7;
 }
-.spec-note strong{ color:#5A4A10; }
+.spec-note strong{ color:var(--text-main); }
 .anno-block{
-  background:rgba(75,183,188,.08); border-left:3px solid var(--col-teal);
-  border-radius:0 var(--r-s) var(--r-s) 0; padding:8px 14px;
-  font-size:11px; color:#267A7E; margin-top:8px;
+  background:var(--col-teal10); border-left:3px solid var(--col-teal60);
+  border-radius:0 var(--r-s) var(--r-s) 0; padding:10px 14px;
+  font-size:11.5px; color:var(--col-teal); margin-top:8px; line-height:1.7;
 }
 
 /* --- Screen Label Bar --- */
 .wf-label{
-  position:sticky; top:51px; z-index:70;
-  background:var(--col-ink); color:#fff; padding:8px 32px;
-  font-size:12px; font-weight:700; display:flex; align-items:center; gap:10px;
+  position:sticky; top:46px; z-index:70;
+  background:#1E1C1A; color:#9B9490; padding:7px 28px;
+  font-size:11px; font-weight:500; display:flex; align-items:center; gap:10px;
 }
 .wl-id{
-  background:var(--col-lime); color:var(--col-ink);
-  padding:2px 10px; border-radius:20px; font-size:11px;
+  background:var(--col-teal); color:#fff;
+  padding:2px 9px; border-radius:4px; font-size:10px; font-weight:700;
 }
 
 /* ======================================================
@@ -353,112 +347,92 @@ code{
 /* --- Level Badge (ヘッダー内) --- */
 .lv-chip{
   display:flex; align-items:center; gap:8px;
-  background:var(--col-y30); border:1.5px solid var(--col-yellow);
-  border-radius:20px; padding:5px 16px; cursor:default;
+  background:var(--col-teal10); border:1.5px solid var(--col-teal60);
+  border-radius:20px; padding:5px 14px; cursor:default;
 }
-.lv-chip .lv-icon{ font-size:16px; }
+.lv-chip .lv-icon{ font-size:14px; }
 .lv-chip .lv-num{
-  font-size:15px; font-weight:700; color:var(--col-ink);
+  font-size:14px; font-weight:700; color:var(--col-teal);
   letter-spacing:.5px;
 }
 .lv-chip .lv-total{
   font-size:11px; color:var(--text-sub);
 }
 .lv-chip .lv-mini-bar{
-  width:48px; height:5px; background:var(--border);
+  width:44px; height:4px; background:var(--border);
   border-radius:3px; overflow:hidden;
 }
 .lv-chip .lv-mini-fill{
-  height:100%; background:var(--col-yellow); border-radius:3px;
+  height:100%; background:var(--col-teal); border-radius:3px;
 }
 
 /* --- Greeting Block --- */
+/* v1.5: グラデーション岡屋削除 → インラインスタイルで単純テキスト表示 */
 .greeting-block{
-  background:linear-gradient(135deg, var(--col-teal30) 0%, var(--col-lime30) 100%);
-  border:1px solid var(--col-teal60);
-  border-radius:var(--r-l); padding:22px 26px;
-  display:flex; align-items:center; gap:18px;
-  margin-bottom:24px; box-shadow:var(--shadow);
+  margin-bottom:28px;
 }
-.greeting-illo{ font-size:44px; flex-shrink:0; line-height:1; }
-.greeting-text{ flex:1; }
-.greeting-text .g-hello{
-  font-size:17px; font-weight:700; color:var(--text-main); margin-bottom:4px;
+.greeting-block .g-hello{
+  font-size:18px; font-weight:700; color:var(--text-main); margin-bottom:5px;
 }
-.greeting-text .g-sub{
+.greeting-block .g-sub{
   font-size:13px; color:var(--text-sub); line-height:1.6;
 }
-.greeting-lv{
-  margin-left:auto; text-align:center; flex-shrink:0;
-  background:rgba(255,255,255,.7); border-radius:var(--r);
-  padding:12px 20px; min-width:110px;
-}
-.greeting-lv .glv-label{ font-size:10px; font-weight:700; color:var(--text-sub); margin-bottom:4px; letter-spacing:.5px; }
-.greeting-lv .glv-num{
-  font-size:34px; font-weight:700; color:var(--col-teal); line-height:1;
-}
-.greeting-lv .glv-of{
-  font-size:11px; color:var(--text-sub); margin-top:3px;
-}
-.greeting-lv .glv-bar{
-  width:72px; height:7px; background:var(--border);
-  border-radius:3px; overflow:hidden; margin:8px auto 0;
-}
-.greeting-lv .glv-fill{
-  height:100%; background:var(--col-teal); border-radius:3px;
-  transition:width .5s ease-out;
-}
+/* unused but keep for compatibility */
+.greeting-illo{ display:none; }
+.greeting-lv{ display:none; }
+.greeting-text{ flex:1; }
 
 /* --- Quest Section Header --- */
 .quest-section-hd{
   display:flex; align-items:center; justify-content:space-between;
-  margin-bottom:14px;
+  margin-bottom:16px;
 }
 .quest-section-title{
   font-size:14px; font-weight:700; color:var(--text-main);
   display:flex; align-items:center; gap:8px;
 }
+.quest-section-title::before{
+  content:''; display:inline-block; width:3px; height:15px; border-radius:2px;
+  background:var(--col-teal);
+}
 .qs-badge{
   display:inline-flex; align-items:center; justify-content:center;
-  width:22px; height:22px; border-radius:50%;
-  background:var(--col-teal); color:#fff; font-size:11px; font-weight:700;
+  width:20px; height:20px; border-radius:50%;
+  background:var(--col-teal30); color:var(--col-teal); font-size:11px; font-weight:700;
 }
 
 /* --- Quest Card (今日やること) --- */
-.quest-list{ display:flex; flex-direction:column; gap:12px; margin-bottom:8px; }
+/* v1.5: border → left-borderのみに簡素化 */
+.quest-list{ display:flex; flex-direction:column; gap:0; margin-bottom:8px;
+  border:1px solid var(--border); border-radius:var(--r); overflow:hidden;
+  box-shadow:var(--shadow); background:var(--surface); }
 .quest-card{
-  background:var(--surface); border:2px solid var(--border);
-  border-radius:var(--r-l); padding:18px 20px;
+  border-left:4px solid transparent; background:var(--surface);
+  padding:16px 20px;
   display:flex; align-items:center; gap:16px;
-  box-shadow:var(--shadow); transition:box-shadow .15s, border-color .15s;
-  cursor:pointer;
+  transition:background .12s;
+  cursor:pointer; border-bottom:1px solid var(--border);
 }
-.quest-card:hover{ box-shadow:var(--shadow-md); }
-.quest-card.qc-overdue{ border-color:var(--danger); background:#FFFAF8; }
-.quest-card.qc-warn   { border-color:var(--warn); background:#FFFDF0; }
-.quest-card.qc-normal { border-color:var(--border); }
-.qc-num{
-  width:38px; height:38px; border-radius:50%; flex-shrink:0;
-  display:flex; align-items:center; justify-content:center;
-  font-size:16px; font-weight:700;
-}
-.qc-num.qn-over  { background:var(--danger-bg); color:var(--danger); }
-.qc-num.qn-warn  { background:var(--warn-bg); color:#9A7000; }
-.qc-num.qn-normal{ background:var(--col-teal30); color:#267A7E; }
+.quest-card:last-child{ border-bottom:none; }
+.quest-card:hover{ background:#FAFAF8; }
+.quest-card.qc-overdue{ border-left-color:var(--danger); }
+.quest-card.qc-warn   { border-left-color:var(--warn); }
+.quest-card.qc-normal { border-left-color:transparent; }
+.qc-num{ display:none; } /* removed number circles */
 .qc-body{ flex:1; min-width:0; }
 .qc-title{
-  font-size:15px; font-weight:700; color:var(--text-main);
+  font-size:14px; font-weight:700; color:var(--text-main);
   margin-bottom:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
 }
-.qc-step{ font-size:12px; color:var(--text-sub); margin-bottom:6px; }
+.qc-step{ font-size:12px; color:var(--text-sub); }
 .qc-due{
   display:inline-flex; align-items:center; gap:4px;
-  font-size:12px; font-weight:700; padding:3px 10px;
+  font-size:11px; font-weight:600; padding:2px 8px;
   border-radius:20px;
 }
-.qc-due.d-over  { background:var(--danger-bg); color:#a83010; }
-.qc-due.d-warn  { background:var(--warn-bg); color:#9A7000; }
-.qc-due.d-normal{ background:var(--ok-bg); color:#5A7A20; }
+.qc-due.d-over  { background:var(--danger-bg); color:var(--danger); }
+.qc-due.d-warn  { background:var(--warn-bg); color:var(--warn); }
+.qc-due.d-normal{ background:var(--col-teal10); color:var(--col-teal); }
 .qc-action{ flex-shrink:0; }
 
 /* --- STEP Accordion --- */
@@ -471,23 +445,23 @@ code{
   cursor:pointer; transition:background .15s;
   user-select:none;
 }
-.step-acc-header:hover{ background:#F5F3EE; }
+.step-acc-header:hover{ background:var(--bg); }
 .step-acc-header.open{
   border-radius:var(--r) var(--r) 0 0;
   border-bottom-color:transparent;
-  background:#F5F3EE;
+  background:var(--bg);
 }
 .step-acc-header.locked{
   opacity:.65; cursor:not-allowed;
 }
 .step-badge{
-  font-size:11px; font-weight:700; padding:3px 10px;
+  font-size:11px; font-weight:600; padding:3px 10px;
   border-radius:20px; flex-shrink:0;
 }
-.sb-done  { background:var(--col-lime30); color:#5A7A20; }
-.sb-active{ background:var(--col-teal30); color:#267A7E; border:1.5px solid var(--col-teal); }
+.sb-done  { background:var(--ok-bg); color:var(--ok); }
+.sb-active{ background:var(--col-teal30); color:var(--col-teal); }
 .sb-lock  { background:#F0EDE8; color:var(--text-hint); }
-.step-acc-name{ font-size:14px; font-weight:700; flex:1; }
+.step-acc-name{ font-size:14px; font-weight:600; flex:1; }
 .step-acc-prog{ display:flex; align-items:center; gap:8px; min-width:130px; }
 .step-acc-arrow{
   font-size:16px; color:var(--text-hint);
@@ -504,42 +478,42 @@ code{
 
 .task-row{
   display:flex; align-items:center; gap:12px;
-  padding:11px 18px; border-top:1px solid var(--border);
+  padding:12px 18px; border-top:1px solid var(--border);
   cursor:pointer; transition:background .15s;
 }
-.task-row:hover{ background:#FAFAF6; }
+.task-row:hover{ background:var(--bg); }
 .task-row:first-child{ border-top:none; }
 .task-check{
-  width:22px; height:22px; border-radius:6px; border:2px solid var(--border);
+  width:20px; height:20px; border-radius:5px; border:1.5px solid var(--border);
   display:flex; align-items:center; justify-content:center;
-  font-size:13px; flex-shrink:0; background:var(--surface);
+  font-size:12px; flex-shrink:0; background:var(--surface);
 }
-.task-check.done  { background:var(--col-lime); border-color:var(--col-lime); color:#fff; }
-.task-check.doing { background:var(--col-teal30); border-color:var(--col-teal); color:var(--col-teal); }
+.task-check.done  { background:var(--ok); border-color:var(--ok); color:#fff; }
+.task-check.doing { background:var(--col-teal10); border-color:var(--col-teal); color:var(--col-teal); }
 .task-title{ flex:1; font-size:13px; color:var(--text-main); }
 .task-due-sm{
   font-size:11px; font-weight:600; padding:2px 8px;
   border-radius:20px; white-space:nowrap;
 }
-.td-over  { background:var(--danger-bg); color:#a83010; }
-.td-warn  { background:var(--warn-bg); color:#9A7000; }
-.td-done  { background:var(--ok-bg); color:#5A7A20; }
-.td-normal{ background:var(--bg); color:var(--text-hint); }
+.td-over  { background:var(--danger-bg); color:var(--danger); }
+.td-warn  { background:var(--warn-bg); color:var(--warn); }
+.td-done  { background:var(--ok-bg); color:var(--ok); }
+.td-normal{ background:transparent; color:var(--text-hint); }
 
 /* --- Overall Progress Bar --- */
 .overall-prog{
   display:flex; align-items:center; gap:14px;
-  padding:13px 16px; background:var(--surface); border:1px solid var(--border);
-  border-radius:var(--r-s); box-shadow:var(--shadow); margin-bottom:16px;
+  padding:14px 18px; background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--r-s); box-shadow:var(--shadow); margin-bottom:20px;
 }
-.overall-prog .op-label{ font-size:13px; color:var(--text-sub); white-space:nowrap; }
+.overall-prog .op-label{ font-size:12px; color:var(--text-sub); white-space:nowrap; }
 .overall-prog .op-count{ font-size:13px; font-weight:700; color:var(--col-teal); white-space:nowrap; }
 
 /* --- Support CTA (外部フォーム版) --- */
 .support-cta{
-  background:linear-gradient(135deg, var(--col-teal30) 0%, #fff 100%);
-  border:1.5px solid var(--col-teal60);
-  border-radius:var(--r-l); padding:20px 24px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--r); padding:20px 24px;
   display:flex; align-items:center; gap:16px;
   margin-top:8px;
 }
@@ -555,30 +529,30 @@ code{
 
 /* --- Alert Banner --- */
 .alert-banner{
-  display:flex; align-items:center; gap:14px;
-  padding:14px 18px; border-radius:var(--r-s); margin-bottom:20px;
-  border:1px solid transparent;
+  display:flex; align-items:center; gap:12px;
+  padding:12px 16px; border-radius:0 var(--r-s) var(--r-s) 0; margin-bottom:20px;
+  border-left:3px solid transparent;
 }
-.alert-danger{ background:var(--danger-bg); border-color:var(--danger); color:#a83010; }
-.alert-icon{ font-size:20px; flex-shrink:0; }
+.alert-danger{ background:var(--danger-bg); border-left-color:var(--danger); color:var(--danger); }
+.alert-icon{ font-size:18px; flex-shrink:0; }
 .alert-body{ flex:1; }
 .alert-body strong{ display:block; font-size:13px; font-weight:700; }
-.alert-body span  { font-size:12px; }
+.alert-body span  { font-size:12px; color:var(--text-sub); }
 
 /* --- Task Detail (O-05 / A-06) --- */
-.label{ font-size:11px; font-weight:700; color:var(--text-sub); margin-bottom:4px; }
+.label{ font-size:11px; font-weight:600; color:var(--text-sub); margin-bottom:5px; letter-spacing:.3px; }
 .phase-label{
-  font-size:12px; font-weight:700; padding:3px 10px; border-radius:20px;
+  font-size:12px; font-weight:600; padding:3px 10px; border-radius:20px;
 }
-.ph-a{ background:var(--col-teal30); color:#267A7E; }
-.ph-b{ background:var(--col-lime30); color:#5A7A20; }
-.ph-c{ background:var(--col-yellow30); color:#9A7000; }
-.ph-d{ background:var(--col-orange30); color:#c04a20; }
+.ph-a{ background:var(--col-teal30); color:var(--col-teal); }
+.ph-b{ background:var(--ok-bg); color:var(--ok); }
+.ph-c{ background:#F4EFDF; color:#806030; }
+.ph-d{ background:var(--danger-bg); color:var(--danger); }
 
 /* external link item */
 .ext-link{
   display:flex; align-items:center; gap:12px;
-  padding:12px 16px; background:#F5F3EE; border-radius:var(--r-s);
+  padding:12px 16px; background:var(--bg); border-radius:var(--r-s);
   text-decoration:none; color:var(--text-main);
   transition:background .15s; margin-bottom:10px;
   border:1px solid var(--border);
@@ -594,17 +568,17 @@ code{
    ====================================================== */
 
 /* --- O-03 Phase Section --- */
-.phase-section{ margin-bottom:20px; }
+.phase-section{ margin-bottom:12px; }
 .phase-sec-header{
   display:flex; align-items:center; gap:12px;
   padding:14px 18px; background:var(--surface);
   border:1px solid var(--border); border-radius:var(--r);
   cursor:pointer; user-select:none; transition:background .15s;
 }
-.phase-sec-header:hover{ background:#F5F3EE; }
+.phase-sec-header:hover{ background:var(--bg); }
 .phase-sec-header.open{
   border-radius:var(--r) var(--r) 0 0;
-  border-bottom-color:transparent; background:#F5F3EE;
+  border-bottom-color:transparent; background:var(--bg);
 }
 .psh-badge{
   font-size:12px; font-weight:700; padding:3px 12px;
@@ -626,18 +600,21 @@ code{
 /* task item in O-03 */
 .o3-task{
   display:flex; align-items:center; gap:12px;
-  padding:12px 18px; border-top:1px solid var(--border);
+  padding:13px 20px; border-top:1px solid var(--border);
   cursor:pointer; transition:background .15s;
+  border-left:3px solid transparent;
 }
-.o3-task:hover{ background:#FAFAF6; }
+.o3-task:hover{ background:var(--bg); }
 .o3-task:first-child{ border-top:none; }
+.o3-task.o3-overdue{ border-left-color:var(--danger); }
+.o3-task.o3-warn   { border-left-color:var(--warn); }
 .o3-check{
-  width:24px; height:24px; border-radius:6px; border:2px solid var(--border);
+  width:22px; height:22px; border-radius:5px; border:1.5px solid var(--border);
   display:flex; align-items:center; justify-content:center;
-  font-size:13px; flex-shrink:0;
+  font-size:12px; flex-shrink:0;
 }
-.o3c-done  { background:var(--col-lime); border-color:var(--col-lime); color:#fff; }
-.o3c-doing { background:var(--col-teal30); border-color:var(--col-teal); color:var(--col-teal); }
+.o3c-done  { background:var(--ok); border-color:var(--ok); color:#fff; }
+.o3c-doing { background:var(--col-teal10); border-color:var(--col-teal); color:var(--col-teal); }
 .o3c-empty { background:var(--surface); }
 .o3-title{ flex:1; font-size:13px; }
 .o3-title.done-txt{ color:var(--text-hint); text-decoration:line-through; }
@@ -645,16 +622,16 @@ code{
   font-size:11px; font-weight:600; padding:2px 8px;
   border-radius:20px; white-space:nowrap; flex-shrink:0;
 }
-.o3d-over  { background:var(--danger-bg); color:#a83010; }
-.o3d-warn  { background:var(--warn-bg); color:#9A7000; }
-.o3d-ok    { background:var(--ok-bg); color:#5A7A20; }
-.o3d-none  { background:var(--bg); color:var(--text-hint); }
+.o3d-over  { background:var(--danger-bg); color:var(--danger); }
+.o3d-warn  { background:var(--warn-bg); color:var(--warn); }
+.o3d-ok    { background:var(--ok-bg); color:var(--ok); }
+.o3d-none  { background:transparent; color:var(--text-hint); }
 .o3-arrow{ font-size:14px; color:var(--text-hint); flex-shrink:0; }
 
 /* external form CTA */
 .form-cta{
-  background:var(--col-lime30); border:1.5px solid var(--col-lime);
-  border-radius:var(--r-l); padding:20px 22px;
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--r); padding:20px 22px;
   display:flex; align-items:center; gap:16px; margin-top:4px;
 }
 .form-cta .fc-icon{ font-size:30px; flex-shrink:0; }
@@ -694,25 +671,24 @@ code{
   <button class="tab-btn" onclick="showTab('notif-setting',this)">
     通知設定 <span class="tab-badge tb-admin">A-07</span>
   </button>
-  <span style="margin-left:auto;display:flex;align-items:center;padding:0 16px;font-size:11px;color:#555;">
-    v1.4 <span class="tab-badge tb-ver" style="margin-left:6px;">O-02簡素化・新画面追加</span>
+  <span style="margin-left:auto;display:flex;align-items:center;padding:0 14px;font-size:10px;color:#666;">
+    v1.5 <span class="tab-badge" style="margin-left:5px;background:rgba(255,255,255,.08);color:#888;">UI簡素化</span>
   </span>
 </div>
 
 <!-- ================================================================
-     SCREEN 1: 管理者ダッシュボード  A-02  ※大きな変更なし
+     SCREEN 1: 管理者ダッシュボード  A-02
      ================================================================ -->
 <div id="admin-dash" class="screen active">
   <div class="wf-label">
     <span class="wl-id">A-02</span>
-    管理者ダッシュボード ／ ロール: admin ／ 業務寄りトーン
-    <span style="margin-left:auto;font-size:11px;color:#718096;">← projectTemplates.logoUrl / productDisplayName を動的反映</span>
+    管理者ダッシュボード ／ ロール: admin
   </div>
 
   <div class="shell">
     <header class="sh-header">
       <div class="sh-logo-area">
-        <div class="sh-logo-img teal-bg">🌿</div>
+        <div class="sh-logo-img">🌿</div>
         <div class="sh-portal-name">
           導入サポートポータル
           <span>介護情報基盤 導入支援</span>
@@ -744,25 +720,21 @@ code{
 
       <div class="kpi-row">
         <div class="kpi-card kpi-danger">
-          <div style="font-size:20px;">🔴</div>
           <div class="kpi-label">期限超過タスク</div>
           <div class="kpi-value">8</div>
-          <div class="kpi-sub">対象 5事業所 ／ 最大 12日超過</div>
+          <div class="kpi-sub">対象5事業所</div>
         </div>
         <div class="kpi-card kpi-warn">
-          <div style="font-size:20px;">⚠️</div>
           <div class="kpi-label">期限3日以内</div>
           <div class="kpi-value">13</div>
-          <div class="kpi-sub">要注意・予備軍</div>
+          <div class="kpi-sub">要注意</div>
         </div>
         <div class="kpi-card kpi-info">
-          <div style="font-size:20px;">🆘</div>
           <div class="kpi-label">支援依頼中</div>
           <div class="kpi-value">3</div>
           <div class="kpi-sub">未解除の依頼</div>
         </div>
-        <div class="kpi-card kpi-ok">
-          <div style="font-size:20px;">💬</div>
+        <div class="kpi-card">
           <div class="kpi-label">未返信コメント</div>
           <div class="kpi-value">4</div>
           <div class="kpi-sub">事業所からの問い合わせ</div>
@@ -773,7 +745,7 @@ code{
         <!-- LEFT -->
         <div>
           <div class="sec-hd">
-            <div class="sec-title t-danger">🔴 期限超過タスク（超過日数の多い順）</div>
+            <div class="sec-title t-danger">期限超過タスク（超過日数の多い順）</div>
             <button class="btn btn-outline btn-sm">すべて見る</button>
           </div>
           <div class="tbl-wrap">
@@ -810,7 +782,7 @@ code{
 
           <div style="margin-top:24px;">
             <div class="sec-hd">
-              <div class="sec-title t-teal">💬 コメント未返信一覧</div>
+              <div class="sec-title t-teal">コメント未返信一覧</div>
               <button class="btn btn-outline btn-sm">すべて見る</button>
             </div>
             <div style="border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);">
@@ -839,11 +811,11 @@ code{
         <!-- RIGHT -->
         <div>
           <div class="sec-hd">
-            <div class="sec-title t-yellow">📍 フェーズ別 滞留状況</div>
+            <div class="sec-title">フェーズ別 滞留状況</div>
           </div>
           <div class="card">
             <div class="stag-map">
-              <div class="stag-cell sc-hot">
+              <div class="stag-cell sc-hot" style="border-left:3px solid var(--danger);">
                 <div class="sc-count">12</div>
                 <div class="sc-label">Phase A<br>認証基盤</div>
                 <div class="sc-bar" style="width:100%;"></div>
@@ -863,7 +835,7 @@ code{
                 <div class="sc-label">Phase D<br>設定</div>
                 <div class="sc-bar" style="width:42%;"></div>
               </div>
-              <div class="stag-cell sc-done">
+              <div class="stag-cell sc-done" style="border-left:3px solid var(--col-teal);">
                 <div class="sc-count">15</div>
                 <div class="sc-label">完了</div>
                 <div class="sc-bar" style="width:100%;"></div>
@@ -873,7 +845,7 @@ code{
           </div>
 
           <div class="sec-hd" style="margin-top:4px;">
-            <div class="sec-title t-teal">🏢 事業所一覧（要対応）</div>
+            <div class="sec-title t-teal">事業所一覧（要対応）</div>
             <button class="btn btn-outline btn-sm">全一覧へ</button>
           </div>
           <div class="org-card">
@@ -888,7 +860,7 @@ code{
             </div>
             <div class="org-prog">
               <div class="prog-wrap">
-                <div class="prog-bar"><div class="prog-fill orange" style="width:35%;"></div></div>
+                <div class="prog-bar"><div class="prog-fill" style="width:35%;"></div></div>
                 <div class="prog-label">35%</div>
               </div>
             </div>
@@ -936,14 +908,12 @@ code{
         </div>
       </div>
       <div class="sh-spacer"></div>
-      <!-- Lv：コンパクトにヘッダー右端 -->
-      <div style="display:flex;align-items:center;gap:8px;padding:5px 12px;
-        background:var(--col-y30);border:1.5px solid var(--col-yellow);border-radius:20px;">
-        <span style="font-size:14px;">⭐</span>
-        <span style="font-size:13px;font-weight:700;color:var(--col-ink);">Lv.7 / 20</span>
-        <div style="width:48px;height:5px;background:var(--border);border-radius:3px;overflow:hidden;">
-          <div style="width:35%;height:100%;background:var(--col-yellow);border-radius:3px;"></div>
-        </div>
+      <!-- Lv：tealカラーに統一 -->
+      <div class="lv-chip">
+        <span class="lv-icon">★</span>
+        <span class="lv-num">Lv.7</span>
+        <span class="lv-total">/ 20</span>
+        <div class="lv-mini-bar"><div class="lv-mini-fill" style="width:35%;"></div></div>
       </div>
       <div class="sh-notif" style="margin-left:10px;">🔔<div class="n-badge">2</div></div>
       <div class="sh-avatar lime" style="margin-left:8px;">〇</div>
@@ -961,100 +931,69 @@ code{
     <!-- ── MAIN ── -->
     <main class="sh-main">
 
-      <!-- 挨拶（シンプル・テキストのみ） -->
-      <div style="margin-bottom:20px;">
-        <div style="font-size:18px;font-weight:700;color:var(--text-main);margin-bottom:4px;">
-          こんにちは、〇〇介護事業所さん 👋
-        </div>
-        <div style="font-size:13px;color:var(--text-sub);">今日も一歩ずつ進めましょう。</div>
+      <!-- 挨拶 -->
+      <div class="greeting-block">
+        <div class="g-hello">こんにちは、〇〇介護事業所さん</div>
+        <div class="g-sub">今日も一歩ずつ進めましょう。</div>
       </div>
 
       <!-- 期限超過アラート（超過があるときのみ表示） -->
-      <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px;
-        padding:10px 16px;background:var(--danger-bg);border-left:4px solid var(--danger);
-        border-radius:0 var(--r-s) var(--r-s) 0;font-size:13px;color:#a83010;">
-        <span style="font-size:18px;">⏰</span>
-        <div>
-          <strong>期限超過が 2件 あります。</strong>
-          <span style="font-size:12px;margin-left:6px;color:#c04a20;">早めにご対応ください。</span>
+      <div class="alert-banner alert-danger">
+        <div class="alert-icon">⏰</div>
+        <div class="alert-body">
+          <strong>期限超過が 2件 あります</strong>
+          <span>早めにご対応ください。</span>
         </div>
       </div>
 
-      <!-- ステータスサマリー（1行テキスト・KPIカード不使用） -->
-      <div style="font-size:12px;color:var(--text-sub);margin-bottom:22px;
-        padding:7px 14px;border-radius:var(--r-s);border:1px solid var(--border);
-        background:var(--surface);display:inline-flex;gap:16px;align-items:center;">
-        <span style="color:#a83010;font-weight:700;">期限超過 2件</span>
-        <span style="color:var(--text-hint);">｜</span>
-        <span style="color:#9A7000;font-weight:700;">直前 1件</span>
-        <span style="color:var(--text-hint);">｜</span>
-        <span style="color:var(--text-hint);">完了 7 / 20</span>
+      <!-- サマリーライン（シンプル・1行テキスト） -->
+      <div style="font-size:12px;color:var(--text-sub);margin-bottom:22px;display:flex;gap:12px;align-items:center;">
+        <span style="color:var(--danger);font-weight:600;">超過 2件</span>
+        <span style="color:var(--border);">｜</span>
+        <span style="color:var(--warn);font-weight:600;">直前 1件</span>
+        <span style="color:var(--border);">｜</span>
+        <span>完了 7 / 20</span>
       </div>
 
       <!-- セクション見出し -->
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
-        <div style="font-size:15px;font-weight:700;color:var(--text-main);
-          display:flex;align-items:center;gap:8px;">
-          <span style="display:inline-block;width:4px;height:16px;border-radius:2px;
-            background:var(--col-teal);"></span>
+      <div class="quest-section-hd">
+        <div class="quest-section-title">
           今日やること
-          <span style="font-size:11px;font-weight:400;color:var(--text-hint);">（最大3件・上から順に）</span>
+          <span style="font-size:11px;font-weight:400;color:var(--text-hint);margin-left:2px;">（最大3件）</span>
         </div>
-        <button class="btn btn-outline btn-sm" onclick="showTab('org-all-tasks')">
-          全ての作業を見る →
-        </button>
+        <button class="btn btn-outline btn-sm" onclick="showTab('org-all-tasks')">全ての作業を見る →</button>
       </div>
 
-      <!-- タスクリスト（白背景・左ボーダーのみで状態表現） -->
-      <div style="border-radius:var(--r);overflow:hidden;border:1px solid var(--border);
-        box-shadow:var(--shadow);margin-bottom:24px;background:var(--surface);">
+      <!-- タスクリスト（左ボーダーのみで状態表現・最大3件） -->
+      <div class="quest-list" style="margin-bottom:24px;">
 
-        <!-- 1: 期限超過12日 → 左ボーダー赤（最も緊急・一番上） -->
-        <div style="display:flex;align-items:center;gap:14px;
-          padding:15px 18px;border-bottom:1px solid var(--border);
-          border-left:4px solid var(--danger);cursor:pointer;transition:background .15s;"
-          onmouseover="this.style.background='#fafaf6'" onmouseout="this.style.background=''"
-          onclick="showTab('task-detail')">
-          <div style="flex:1;min-width:0;">
-            <div style="font-size:14px;font-weight:700;color:var(--text-main);margin-bottom:3px;">
-              利用者情報の登録
-            </div>
-            <div style="font-size:11px;color:var(--text-sub);">STEP 2：情報の登録</div>
+        <!-- 1: 期限超過12日 → 赤左ボーダー -->
+        <div class="quest-card qc-overdue" onclick="showTab('task-detail')">
+          <div class="qc-body">
+            <div class="qc-title">利用者情報の登録</div>
+            <div class="qc-step">STEP 2：情報の登録</div>
           </div>
-          <div style="font-size:12px;font-weight:700;color:#a83010;white-space:nowrap;
-            padding:3px 10px;background:var(--danger-bg);border-radius:20px;">12日超過</div>
+          <span class="qc-due d-over">12日超過</span>
           <button class="btn btn-danger btn-sm" onclick="event.stopPropagation();showTab('task-detail')">進める →</button>
         </div>
 
-        <!-- 2: 期限超過3日 → 左ボーダー赤 -->
-        <div style="display:flex;align-items:center;gap:14px;
-          padding:15px 18px;border-bottom:1px solid var(--border);
-          border-left:4px solid var(--danger);cursor:pointer;transition:background .15s;"
-          onmouseover="this.style.background='#fafaf6'" onmouseout="this.style.background=''">
-          <div style="flex:1;min-width:0;">
-            <div style="font-size:14px;font-weight:700;color:var(--text-main);margin-bottom:3px;">
-              IDプロバイダの設定確認
-            </div>
-            <div style="font-size:11px;color:var(--text-sub);">STEP 1：ログイン設定</div>
+        <!-- 2: 期限超過3日 → 赤左ボーダー -->
+        <div class="quest-card qc-overdue">
+          <div class="qc-body">
+            <div class="qc-title">IDプロバイダの設定確認</div>
+            <div class="qc-step">STEP 1：ログイン設定</div>
           </div>
-          <div style="font-size:12px;font-weight:700;color:#a83010;white-space:nowrap;
-            padding:3px 10px;background:var(--danger-bg);border-radius:20px;">3日超過</div>
+          <span class="qc-due d-over">3日超過</span>
           <button class="btn btn-danger btn-sm">進める →</button>
         </div>
 
-        <!-- 3: 期限2日以内 → 左ボーダー黄 -->
-        <div style="display:flex;align-items:center;gap:14px;
-          padding:15px 18px;
-          border-left:4px solid var(--warn);cursor:pointer;transition:background .15s;"
-          onmouseover="this.style.background='#fafaf6'" onmouseout="this.style.background=''">
-          <div style="flex:1;min-width:0;">
-            <div style="font-size:14px;font-weight:700;color:var(--text-main);margin-bottom:3px;">
-              担当者情報の入力
-            </div>
-            <div style="font-size:11px;color:var(--text-sub);">STEP 2：情報の登録</div>
+        <!-- 3: 期限2日以内 → オレンジ左ボーダー -->
+        <div class="quest-card qc-warn">
+          <div class="qc-body">
+            <div class="qc-title">担当者情報の入力</div>
+            <div class="qc-step">STEP 2：情報の登録</div>
           </div>
-          <div style="font-size:12px;font-weight:700;color:#9A7000;white-space:nowrap;
-            padding:3px 10px;background:var(--warn-bg);border-radius:20px;">あと2日</div>
+          <span class="qc-due d-warn">あと2日</span>
           <button class="btn btn-outline btn-sm">進める →</button>
         </div>
 
@@ -1062,28 +1001,21 @@ code{
 
       <!-- 表示ロジック仕様メモ -->
       <div class="spec-note" style="margin-bottom:22px;">
-        <strong>O-02 表示ロジック（MVP）：</strong>
-        ① 期限超過（超過日数の多い順）→ ② 期限あり未完了（残り日数の少ない順）→ ③ 期限未設定（フェーズ順 → 登録順）<br>
-        最大<strong>3件</strong>。完了タスクは除外。「上から順にやればよい」設計。<br>
-        <strong>色ルール：</strong>背景色は使わない。左ボーダーのみ（赤=超過 ／ 黄=3日以内 ／ なし=通常）。<br>
-        <strong>Lv計算：</strong>完了タスク数をフロントで計算（DBに保存しない）。例：完了7件 → Lv.7 / 20（35%）<br>
-        <strong>将来拡張v2：</strong> <code>releaseType: 'all' | 'phase_start' | 'prev_done'</code> で公開タイミング制御
+        <strong>O-02 表示ロジック：</strong>
+        ① 期限超過（超過日数多い順）→ ② 期限あり未完了（残り日数少ない順）→ ③ 期限未設定（フェーズ順→登録順）<br>
+        最大<strong>3件</strong>（動的・タスク数が3件未満なら実件数表示）。完了タスクは除外。<br>
+        <strong>左ボーダー：</strong>赤＝超過 ／ オレンジ＝3日以内 ／ なし＝通常。背景色は使わない。<br>
+        <strong>Lv：</strong>完了タスク数をフロント計算。tealカラーで表示。
       </div>
 
-      <!-- サポート依頼（シンプル1行） -->
-      <div style="padding:14px 18px;background:var(--surface);border:1px solid var(--border);
-        border-radius:var(--r);display:flex;align-items:center;gap:16px;box-shadow:var(--shadow);">
-        <span style="font-size:22px;">📩</span>
-        <div style="flex:1;">
-          <div style="font-size:13px;font-weight:700;color:var(--text-main);margin-bottom:2px;">
-            困ったことがありますか？
-          </div>
-          <div style="font-size:11px;color:var(--text-sub);">
-            担当者にフォームで相談できます（別タブで開きます）
-          </div>
+      <!-- サポート依頼 -->
+      <div class="support-cta">
+        <div class="sc-body" style="flex:1;">
+          <div class="sc-title">困ったことがありますか？</div>
+          <div class="sc-desc">担当者にフォームで相談できます</div>
         </div>
         <button class="btn btn-outline btn-sm"
-          onclick="alert('projectTemplates.supportFormUrl へ遷移（外部フォーム・別タブ）')">
+          onclick="alert('projectTemplates.supportFormUrl へ遷移')">
           サポートを依頼する
         </button>
       </div>
@@ -1137,48 +1069,31 @@ code{
       <div class="page-title">全ての作業</div>
       <div class="page-subtitle">〇〇介護事業所 ／ 介護情報基盤 導入プロジェクト</div>
 
-      <!-- 全体進捗サマリー -->
-      <div style="display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:14px; margin-bottom:24px;">
-        <div class="kpi-card kpi-ok">
-          <div class="kpi-label">完了タスク</div>
-          <div class="kpi-value" style="font-size:22px;">7</div>
-          <div class="kpi-sub">20タスク中</div>
+      <!-- 全体進捗（サマリーテキスト + バー） -->
+      <div style="display:flex;align-items:center;gap:16px;margin-bottom:8px;">
+        <span style="font-size:13px;color:var(--text-sub);">全体進捗</span>
+        <div class="prog-bar" style="flex:1;height:10px;">
+          <div class="prog-fill" style="width:35%;"></div>
         </div>
-        <div class="kpi-card kpi-danger">
-          <div class="kpi-label">期限超過</div>
-          <div class="kpi-value" style="font-size:22px;">2</div>
-          <div class="kpi-sub">早めに対応を</div>
-        </div>
-        <div class="kpi-card kpi-warn">
-          <div class="kpi-label">期限3日以内</div>
-          <div class="kpi-value" style="font-size:22px;">1</div>
-          <div class="kpi-sub">注意が必要</div>
-        </div>
-        <div class="kpi-card kpi-info">
-          <div class="kpi-label">未着手</div>
-          <div class="kpi-value" style="font-size:22px;">10</div>
-          <div class="kpi-sub">これから対応</div>
-        </div>
+        <span style="font-size:13px;font-weight:700;color:var(--col-teal);white-space:nowrap;">7 / 20 完了</span>
       </div>
-
-      <!-- 全体進捗バー -->
-      <div class="overall-prog" style="margin-bottom:24px;">
-        <div class="op-label">全体進捗</div>
-        <div class="prog-bar" style="height:12px; flex:1;">
-          <div class="prog-fill lime" style="width:35%;"></div>
-        </div>
-        <div class="op-count">7 / 20 完了 （35%）</div>
+      <div style="font-size:12px;color:var(--text-sub);margin-bottom:24px;display:flex;gap:12px;">
+        <span style="color:var(--danger);font-weight:600;">超過 2件</span>
+        <span style="color:var(--border);">｜</span>
+        <span style="color:var(--warn);font-weight:600;">直前 1件</span>
+        <span style="color:var(--border);">｜</span>
+        <span>未着手 10件</span>
       </div>
 
       <!-- STEP 1: 完了（デフォルト閉じ） -->
       <div class="phase-section">
         <div class="phase-sec-header" onclick="togglePhase(this)">
-          <span class="psh-badge" style="background:var(--col-lime30);color:#5A7A20;">✓ 完了</span>
+          <span class="psh-badge" style="background:var(--ok-bg);color:var(--ok);">✓ 完了</span>
           <span class="psh-name">STEP 1：ログイン設定</span>
           <span class="psh-stat">5 / 5 完了</span>
           <div class="psh-prog">
-            <div class="prog-bar" style="width:80px;"><div class="prog-fill lime" style="width:100%;"></div></div>
-            <span style="font-size:11px;font-weight:700;color:#5A7A20;">100%</span>
+            <div class="prog-bar" style="width:80px;"><div class="prog-fill" style="width:100%;"></div></div>
+            <span style="font-size:11px;font-weight:700;color:var(--ok);">100%</span>
           </div>
           <span class="psh-arrow">›</span>
         </div>
@@ -1219,11 +1134,11 @@ code{
       <!-- STEP 2: 対応中（デフォルト開く） -->
       <div class="phase-section">
         <div class="phase-sec-header open" onclick="togglePhase(this)">
-          <span class="psh-badge" style="background:var(--col-teal30);color:#267A7E;border:1.5px solid var(--col-teal);">▶ 対応中</span>
+          <span class="psh-badge" style="background:var(--col-teal10);color:var(--col-teal);">▶ 対応中</span>
           <span class="psh-name">STEP 2：情報の登録</span>
           <span class="psh-stat">2 / 5 完了</span>
           <div class="psh-prog">
-            <div class="prog-bar" style="width:80px;"><div class="prog-fill lime" style="width:40%;"></div></div>
+            <div class="prog-bar" style="width:80px;"><div class="prog-fill" style="width:40%;"></div></div>
             <span style="font-size:11px;font-weight:700;color:var(--col-teal);">40%</span>
           </div>
           <span class="psh-arrow">›</span>
@@ -1241,16 +1156,16 @@ code{
             <span class="o3-due o3d-ok">完了</span>
             <span class="o3-arrow">›</span>
           </div>
-          <div class="o3-task" style="background:#FFFAF8;">
+          <div class="o3-task o3-overdue">
             <div class="o3-check o3c-doing">→</div>
             <div class="o3-title"><strong>利用者情報の登録</strong></div>
-            <span class="o3-due o3d-over">🔴 12日超過</span>
+            <span class="o3-due o3d-over">12日超過</span>
             <span class="o3-arrow">›</span>
           </div>
           <div class="o3-task">
             <div class="o3-check o3c-empty"></div>
             <div class="o3-title">担当者情報の入力</div>
-            <span class="o3-due o3d-warn">⚠️ あと2日</span>
+            <span class="o3-due o3d-warn">あと2日</span>
             <span class="o3-arrow">›</span>
           </div>
           <div class="o3-task">
@@ -1387,7 +1302,7 @@ code{
   <div class="shell">
     <header class="sh-header">
       <div class="sh-logo-area">
-        <div class="sh-logo-img teal-bg">🌿</div>
+        <div class="sh-logo-img">🌿</div>
         <div class="sh-portal-name">
           導入サポートポータル
           <span>介護情報基盤 導入支援</span>
@@ -1447,7 +1362,7 @@ code{
           <div style="text-align:center; background:var(--danger-bg); border:1px solid var(--danger); border-radius:var(--r-s); padding:10px 16px; flex-shrink:0;">
             <div style="font-size:11px; font-weight:700; color:var(--danger);">期限超過</div>
             <div style="font-size:24px; font-weight:700; color:var(--danger); line-height:1.1;">12日</div>
-            <div style="font-size:10px; color:#a83010;">2026/02/12 が期日でした</div>
+            <div style="font-size:10px; color:var(--danger);">2026/02/12 が期日でした</div>
           </div>
         </div>
 
@@ -1471,7 +1386,7 @@ code{
               <div style="font-size:11px;color:var(--text-hint);margin-top:4px;">管理者のみ変更可</div>
             </div>
             <div id="due-org" style="display:none;">
-              <div style="padding:8px 12px;background:#F5F3EE;border-radius:var(--r-s);font-size:13px;color:var(--danger);font-weight:600;">
+              <div style="padding:8px 12px;background:var(--bg);border-radius:var(--r-s);font-size:13px;color:var(--danger);font-weight:600;">
                 2026/02/12（12日超過）
               </div>
               <div style="font-size:11px;color:var(--text-hint);margin-top:4px;">閲覧のみ</div>
@@ -1479,18 +1394,18 @@ code{
           </div>
           <div>
             <div class="label">担当管理者</div>
-            <div style="padding:8px 12px;background:#F5F3EE;border-radius:var(--r-s);font-size:13px;color:var(--text-main);">田中 管理者</div>
+            <div style="padding:8px 12px;background:var(--bg);border-radius:var(--r-s);font-size:13px;color:var(--text-main);">田中 管理者</div>
             <div style="font-size:11px;color:var(--text-hint);margin-top:4px;"><code>updatedByRole</code> で操作者ロールを記録</div>
           </div>
         </div>
 
         <!-- 支援フラグ（管理者のみ表示） -->
         <div id="support-section">
-          <div style="background:var(--col-orange30);border:1.5px solid var(--danger);border-radius:var(--r-s);padding:12px 16px;display:flex;align-items:center;gap:12px;">
+          <div style="background:var(--danger-bg);border:1.5px solid var(--danger);border-radius:var(--r-s);padding:12px 16px;display:flex;align-items:center;gap:12px;">
             <span style="font-size:20px;">🆘</span>
             <div style="flex:1;">
               <div id="sup-title" style="font-size:13px;font-weight:700;color:var(--danger);">支援依頼が出ています</div>
-              <div id="sup-sub" style="font-size:11px;color:#a83010;margin-top:2px;">2026/02/20 に依頼。解除するには下のボタンを押してください。</div>
+              <div id="sup-sub" style="font-size:11px;color:var(--danger);margin-top:2px;">2026/02/20 に依頼。解除するには下のボタンを押してください。</div>
             </div>
             <button id="sup-btn" class="btn btn-danger btn-sm">解除する（管理者のみ）</button>
           </div>
@@ -1591,7 +1506,7 @@ function setRole(role){
   document.getElementById('task-hd-lv').style.display = isAdmin ? 'none' : 'flex';
   const av = document.getElementById('task-av');
   av.textContent = isAdmin ? '田' : '〇';
-  av.style.background = isAdmin ? 'var(--col-teal)' : 'var(--col-lime)';
+  av.style.background = isAdmin ? 'var(--col-teal)' : 'var(--col-teal)';
   av.style.color = isAdmin ? '#fff' : 'var(--col-ink)';
 
   /* Nav */
@@ -1730,7 +1645,7 @@ function setRole(role){
   <div class="shell">
     <header class="sh-header">
       <div class="sh-logo-area">
-        <div class="sh-logo-img teal-bg">🌿</div>
+        <div class="sh-logo-img">🌿</div>
         <div class="sh-portal-name">導入サポートポータル<span>介護情報基盤 導入支援</span></div>
       </div>
       <div class="sh-spacer"></div>
@@ -1803,7 +1718,7 @@ function setRole(role){
               <td><span class="tag tag-lime">Phase B</span></td>
               <td>
                 <div class="prog-wrap">
-                  <div class="prog-bar" style="width:80px;"><div class="prog-fill orange" style="width:35%;"></div></div>
+                  <div class="prog-bar" style="width:80px;"><div class="prog-fill" style="width:35%;"></div></div>
                   <span class="prog-label">35%</span>
                 </div>
               </td>
@@ -1820,7 +1735,7 @@ function setRole(role){
               <td><span class="tag tag-teal">Phase A</span></td>
               <td>
                 <div class="prog-wrap">
-                  <div class="prog-bar" style="width:80px;"><div class="prog-fill orange" style="width:20%;"></div></div>
+                  <div class="prog-bar" style="width:80px;"><div class="prog-fill" style="width:20%;"></div></div>
                   <span class="prog-label">20%</span>
                 </div>
               </td>
@@ -1854,7 +1769,7 @@ function setRole(role){
               <td><span class="tag tag-teal">Phase A</span></td>
               <td>
                 <div class="prog-wrap">
-                  <div class="prog-bar" style="width:80px;"><div class="prog-fill lime" style="width:100%;"></div></div>
+                  <div class="prog-bar" style="width:80px;"><div class="prog-fill" style="width:100%;"></div></div>
                   <span class="prog-label">100%</span>
                 </div>
               </td>
@@ -1886,7 +1801,7 @@ function setRole(role){
   <div class="shell">
     <header class="sh-header">
       <div class="sh-logo-area">
-        <div class="sh-logo-img teal-bg">🌿</div>
+        <div class="sh-logo-img">🌿</div>
         <div class="sh-portal-name">導入サポートポータル<span>介護情報基盤 導入支援</span></div>
       </div>
       <div class="sh-spacer"></div>
@@ -1934,24 +1849,24 @@ function setRole(role){
 
       <!-- プロジェクト進捗 -->
       <div class="sec-hd">
-        <div class="sec-title t-teal">📁 介護情報基盤導入</div>
+        <div class="sec-title t-teal">介護情報基盤導入</div>
         <div style="font-size:12px;color:var(--text-sub);">全体進捗 35%（7 / 20タスク完了）</div>
       </div>
       <div class="overall-prog" style="margin-bottom:20px;">
         <div class="op-label">全体進捗</div>
-        <div class="prog-bar" style="height:10px;flex:1;"><div class="prog-fill orange" style="width:35%;"></div></div>
+        <div class="prog-bar" style="height:10px;flex:1;"><div class="prog-fill" style="width:35%;"></div></div>
         <div class="op-count" style="color:var(--danger);">7 / 20</div>
       </div>
 
       <!-- フェーズ別タスク一覧（アコーディオン） -->
       <div class="phase-section">
         <div class="phase-sec-header" onclick="togglePhase(this)">
-          <span class="psh-badge" style="background:var(--col-lime30);color:#5A7A20;">✓ 完了</span>
+          <span class="psh-badge" style="background:var(--ok-bg);color:var(--ok);">✓ 完了</span>
           <span class="psh-name">Phase A：認証基盤設定</span>
           <span class="psh-stat">5 / 5 完了</span>
           <div class="psh-prog">
-            <div class="prog-bar" style="width:80px;"><div class="prog-fill lime" style="width:100%;"></div></div>
-            <span style="font-size:11px;font-weight:700;color:#5A7A20;">100%</span>
+            <div class="prog-bar" style="width:80px;"><div class="prog-fill" style="width:100%;"></div></div>
+            <span style="font-size:11px;font-weight:700;color:var(--ok);">100%</span>
           </div>
           <span class="psh-arrow">›</span>
         </div>
@@ -1963,22 +1878,22 @@ function setRole(role){
 
       <div class="phase-section">
         <div class="phase-sec-header open" onclick="togglePhase(this)">
-          <span class="psh-badge" style="background:var(--col-teal30);color:#267A7E;border:1.5px solid var(--col-teal);">▶ 対応中</span>
+          <span class="psh-badge" style="background:var(--col-teal10);color:var(--col-teal);">▶ 対応中</span>
           <span class="psh-name">Phase B：情報の登録</span>
           <span class="psh-stat">2 / 5 完了</span>
           <div class="psh-prog">
-            <div class="prog-bar" style="width:80px;"><div class="prog-fill lime" style="width:40%;"></div></div>
+            <div class="prog-bar" style="width:80px;"><div class="prog-fill" style="width:40%;"></div></div>
             <span style="font-size:11px;font-weight:700;color:var(--col-teal);">40%</span>
           </div>
           <span class="psh-arrow">›</span>
         </div>
         <div class="phase-sec-body open">
           <div class="o3-task"><div class="o3-check o3c-done">✓</div><div class="o3-title done-txt">事業所情報の入力</div><span class="o3-due o3d-ok">完了</span><span class="o3-arrow">›</span></div>
-          <div class="o3-task" style="background:#FFFAF8;"><div class="o3-check o3c-doing">→</div><div class="o3-title"><strong>利用者情報の登録</strong></div>
-            <span class="o3-due o3d-over">🔴 12日超過</span>
+          <div class="o3-task o3-overdue"><div class="o3-check o3c-doing">→</div><div class="o3-title"><strong>利用者情報の登録</strong></div>
+            <span class="o3-due o3d-over">12日超過</span>
             <button class="btn btn-primary btn-sm" onclick="showTab('task-detail')">対応する</button>
           </div>
-          <div class="o3-task"><div class="o3-check o3c-empty"></div><div class="o3-title">担当者情報の入力</div><span class="o3-due o3d-warn">⚠️ あと2日</span><span class="o3-arrow">›</span></div>
+          <div class="o3-task"><div class="o3-check o3c-empty"></div><div class="o3-title">担当者情報の入力</div><span class="o3-due o3d-warn">あと2日</span><span class="o3-arrow">›</span></div>
           <div class="o3-task"><div class="o3-check o3c-empty"></div><div class="o3-title">書類のアップロード</div><span class="o3-due o3d-none">期限なし</span><span class="o3-arrow">›</span></div>
         </div>
       </div>
@@ -2023,7 +1938,7 @@ function setRole(role){
   <div class="shell">
     <header class="sh-header">
       <div class="sh-logo-area">
-        <div class="sh-logo-img teal-bg">🌿</div>
+        <div class="sh-logo-img">🌿</div>
         <div class="sh-portal-name">導入サポートポータル<span>介護情報基盤 導入支援</span></div>
       </div>
       <div class="sh-spacer"></div>
@@ -2055,15 +1970,15 @@ function setRole(role){
       <!-- 3択の説明バナー -->
       <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px;">
         <div style="padding:12px 16px;border:1.5px solid var(--col-teal);border-radius:var(--r-s);
-          background:var(--col-teal30);text-align:center;">
+          background:var(--col-teal10);text-align:center;">
           <div style="font-size:20px;margin-bottom:4px;">⚡</div>
-          <div style="font-size:12px;font-weight:700;color:#267A7E;margin-bottom:3px;">前タスク完了時</div>
+          <div style="font-size:12px;font-weight:700;color:var(--col-teal);margin-bottom:3px;">前タスク完了時</div>
           <div style="font-size:11px;color:var(--text-sub);">直前タスクが完了した時点で通知</div>
         </div>
-        <div style="padding:12px 16px;border:1.5px solid var(--col-lime);border-radius:var(--r-s);
-          background:var(--col-lime30);text-align:center;">
+        <div style="padding:12px 16px;border:1px solid var(--border);border-radius:var(--r-s);
+          background:var(--ok-bg);text-align:center;">
           <div style="font-size:20px;margin-bottom:4px;">📅</div>
-          <div style="font-size:12px;font-weight:700;color:#5A7A20;margin-bottom:3px;">フェーズ開始時</div>
+          <div style="font-size:12px;font-weight:700;color:var(--text-main);margin-bottom:3px;">フェーズ開始時</div>
           <div style="font-size:11px;color:var(--text-sub);">該当フェーズが開始した時点で通知</div>
         </div>
         <div style="padding:12px 16px;border:1.5px solid var(--border);border-radius:var(--r-s);
@@ -2075,8 +1990,8 @@ function setRole(role){
       </div>
 
       <!-- MVPバナー -->
-      <div style="background:var(--col-y30);border:1px solid var(--col-yellow);border-radius:var(--r-s);
-        padding:10px 16px;font-size:12px;color:#9A7000;margin-bottom:20px;display:flex;align-items:center;gap:10px;">
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r-s);
+        padding:10px 16px;font-size:12px;color:var(--warn);margin-bottom:20px;display:flex;align-items:center;gap:10px;">
         <span style="font-size:16px;">⚠️</span>
         <div>
           <strong>MVP：</strong>設定値は <code>tasks.releaseType</code> に保存。メール通知は将来実装（v2）。
@@ -2104,7 +2019,7 @@ function setRole(role){
             <div style="display:flex;gap:8px;flex-shrink:0;flex-wrap:wrap;">
               <label style="display:flex;align-items:center;gap:6px;cursor:pointer;
                 padding:7px 14px;border:1.5px solid var(--col-teal);border-radius:var(--r-s);
-                font-size:12px;font-weight:600;background:var(--col-teal30);color:#267A7E;">
+                font-size:12px;font-weight:600;background:var(--col-teal10);color:var(--col-teal);">
                 <input type="radio" name="notif-t1" value="prev_done" checked style="accent-color:var(--col-teal);">
                 前タスク完了時
               </label>
@@ -2134,7 +2049,7 @@ function setRole(role){
             <div style="display:flex;gap:8px;flex-shrink:0;flex-wrap:wrap;">
               <label style="display:flex;align-items:center;gap:6px;cursor:pointer;
                 padding:7px 14px;border:1.5px solid var(--col-teal);border-radius:var(--r-s);
-                font-size:12px;font-weight:600;background:var(--col-teal30);color:#267A7E;">
+                font-size:12px;font-weight:600;background:var(--col-teal10);color:var(--col-teal);">
                 <input type="radio" name="notif-t2" value="prev_done" checked style="accent-color:var(--col-teal);">
                 前タスク完了時
               </label>
@@ -2176,7 +2091,7 @@ function setRole(role){
               </label>
               <label style="display:flex;align-items:center;gap:6px;cursor:pointer;
                 padding:7px 14px;border:1.5px solid var(--col-teal);border-radius:var(--r-s);
-                font-size:12px;font-weight:600;background:var(--col-teal30);color:#267A7E;">
+                font-size:12px;font-weight:600;background:var(--col-teal10);color:var(--col-teal);">
                 <input type="radio" name="notif-t3" value="manual" checked style="accent-color:var(--col-teal);">
                 手動通知
               </label>
